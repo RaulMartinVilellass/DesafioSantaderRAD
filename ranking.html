@@ -121,13 +121,8 @@
     </div>
   </header>
 
-<div id="fondo-interactivo-rank">
-  <canvas id="canvas-rank"></canvas>
-  <div id="fondo-imagen-rank"></div>
-</div>
-
 <main>
-<section class="cabecera-pagina"><div class="wrap"><h1>Ranking</h1><p>Las empresas más votadas por los visitantes de la feria.</p></div></section><section class="seccion wrap"><table class="tabla"><thead><tr><th>Puesto</th><th>Empresa</th><th>Votos</th></tr></thead><tbody id="filas"><tr><td colspan="3">Cargando…</td></tr></tbody></table><p class="nota">Cada visitante registrado puede votar una vez desde la página de stands.</p></section>
+<section class="cabecera-pagina"><div class="wrap"><h1>Ranking</h1><p>Los visitantes más activos de la feria. Datos de ejemplo.</p></div></section><section class="seccion wrap"><table class="tabla"><thead><tr><th>Puesto</th><th>Participante</th><th>Puntos</th></tr></thead><tbody><tr><td>1</td><td>Visitante 1</td><td>120</td></tr><tr><td>2</td><td>Visitante 2</td><td>105</td></tr><tr><td>3</td><td>Visitante 3</td><td>90</td></tr><tr><td>4</td><td>Visitante 4</td><td>80</td></tr><tr><td>5</td><td>Visitante 5</td><td>65</td></tr></tbody></table><p class="nota">Se suman puntos al visitar stands y asistir a charlas.</p></section>
 </main>
 
 <footer class="pie">
@@ -135,35 +130,11 @@
     <a href="programa.html">Programa</a>
     <a href="stands.html">Stands</a>
     <a href="ranking.html">Ranking</a>
-    <a href="concurso.html">Concurso</a>
     <a href="centros.html">Centros</a>
     <a href="nosotros.html">Nosotros</a>
   </nav>
   <p>© 2026 La Salle Business Match — Todos los derechos reservados</p>
 </footer>
 
-<script src="js/api.js"></script>
-<script src="js/perfil.js"></script>
-<script src="js/ranking-bg.js"></script>
-<script>
-(function () {
-  var tbody = document.getElementById("filas");
-  function fila(a, b, c) {
-    var tr = document.createElement("tr");
-    [a, b, c].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
-    return tr;
-  }
-  function cargar() {
-    api("ranking").then(function (r) {
-      tbody.textContent = "";
-      if (!r.ok) { tbody.appendChild(fila("", r.error, "")); return; }
-      if (!r.ranking.length) { tbody.appendChild(fila("", "Todavía no hay empresas registradas.", "")); return; }
-      r.ranking.forEach(function (e, i) { tbody.appendChild(fila(i + 1, e.nombre_empresa, e.total_votos)); });
-    });
-  }
-  cargar();
-  setInterval(cargar, 30000); // se actualiza solo cada 30 s
-})();
-</script>
 </body>
 </html>

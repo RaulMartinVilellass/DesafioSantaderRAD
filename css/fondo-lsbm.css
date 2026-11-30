@@ -1,0 +1,21 @@
+body.lsbm {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 45%, #1f2f9a 0%, #121a5c 38%, #080b2b 100%) fixed;
+}
+#bg3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+body.lsbm main { background: transparent; }
+body.lsbm .hero, body.lsbm .hero-concurso, body.lsbm .cabecera-pagina {
+  background: rgba(8, 11, 43, .35);
+}
+body.lsbm :is(.cabecera-pagina, .duo > aside, .hero-concurso) :is(h1, p, li),
+body.lsbm .duo > aside {
+  color: #fff;
+  text-shadow: 0 1px 4px #080b2b;
+}
