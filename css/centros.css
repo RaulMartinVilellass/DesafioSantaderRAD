@@ -118,3 +118,16 @@ main, .pie { position: relative; z-index: 1; }
   .centro p { padding-right: 48px; }
   .centro::before { width: 48px; height: 48px; top: 18px; right: 18px; font-size: 1rem; }
 }
+
+.centro .enlace-mapa {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+.centro .enlace-mapa:hover,
+.centro .enlace-mapa:focus-visible {
+  color: #003a80;
+}
+.centro.centro-corrales {
+style="color: #fff; text-decoration: underline;"    
+}
