@@ -9,8 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/comun.css?v=headerfix1">
   <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/fondo-lsbm.css">
 </head>
-<body>
+<body class="lsbm">
+<canvas id="bg3d" aria-hidden="true"></canvas>
 
       <header class="navbar-header">
     <div class="header-container">
@@ -150,5 +152,7 @@ document.querySelector("form").addEventListener("submit", function (e) {
   });
 });
 </script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="js/fondo-lsbm.js"></script>
 </body>
 </html>
