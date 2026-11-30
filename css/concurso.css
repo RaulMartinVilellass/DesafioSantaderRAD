@@ -624,3 +624,32 @@ button.btn-claro {
     gap: 20px;
   }
 }
+
+/* ---------- Fondo interactivo oscuro (js/fondo-concurso.js) ---------- */
+body.concurso-oscuro { background: #070d2b; }
+#fondo-concurso { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+.concurso-oscuro main, .concurso-oscuro .pie { position: relative; z-index: 1; }
+
+/* La cabecera deja ver el fondo animado */
+.concurso-oscuro .hero-concurso {
+  background: linear-gradient(135deg, rgba(16, 21, 61, 0.55) 0%, rgba(42, 58, 156, 0.35) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 0;
+  backdrop-filter: blur(2px);
+}
+
+/* Textos que van directamente sobre el fondo oscuro */
+.concurso-oscuro .titulo-seccion { color: var(--white); }
+.concurso-oscuro .sub-seccion { color: rgba(255, 255, 255, 0.75); }
+.concurso-oscuro .calendario::before { background: rgba(255, 255, 255, 0.22); }
+.concurso-oscuro .calendario li::before { border-color: #0c1449; }
+.concurso-oscuro .calendario li:last-child::before { box-shadow: 0 0 0 2px var(--white); }
+
+/* Tarjetas un poco más marcadas sobre el azul */
+.concurso-oscuro main .apartado,
+.concurso-oscuro .calendario li { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); }
+.concurso-oscuro .premio-banner { box-shadow: 0 16px 50px rgba(255, 230, 0, 0.3); }
+
+/* Botón azul de la zona final: borde para que se vea sobre el fondo */
+.concurso-oscuro .acciones .btn-navy { background: var(--blue); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.concurso-oscuro .acciones .btn-navy:hover { background: var(--white); color: var(--navy); }
