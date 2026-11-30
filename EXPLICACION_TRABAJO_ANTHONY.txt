@@ -1,0 +1,176 @@
+================================================================================
+          MEMORIA Y EXPLICACIÓN DEL TRABAJO REALIZADO - ANTHONY
+              PROYECTO: LA SALLE BUSINESS MATCH (FERIA DE EMPLEO)
+                       DESAFÍO SANTANDER RAD
+================================================================================
+
+AUTOR: Anthony
+ROLES Y ÁREAS DE RESPONSABILIDAD:
+  1. Base de Datos (Diseño Relacional, Triggers, Optimización y Migración)
+  2. Diseño Gráfico, UI/UX y Front-End Interactivo (Estética Visual y Fondos)
+
+--------------------------------------------------------------------------------
+1. RESUMEN EJECUTIVO
+--------------------------------------------------------------------------------
+En este proyecto, mi trabajo se centró en dos pilares fundamentales:
+
+1) El BACKEND / BASE DE DATOS: Construir los cimientos técnicos de la plataforma 
+   mediante una base de datos relacional robusta, segura y eficiente, capaz de 
+   gestionar visitantes, empresas, asignación de stands y un sistema de votación 
+   y ranking automatizado con triggers en tiempo real.
+
+2) El DISEÑO GRÁFICO, UI/UX Y ESTÉTICA VISUAL: Transformar la apariencia de la 
+   web para que luciese moderna, visualmente impactante y atractiva ("más bonita"). 
+   Para ello, diseñé e integré recursos gráficos personalizados, maquetación con 
+   efectos modernos (Glassmorphism, tarjetas dinámicas, paleta de colores cuidada) 
+   y fondos animados interactivos en Canvas HTML5 con efecto Parallax reactivo al ratón.
+
+
+================================================================================
+2. TRABAJO REALIZADO EN BASE DE DATOS (ARCHIVOS: BD_FEria.sql Y migracion.sql)
+================================================================================
+
+He modelado e implementado una arquitectura de datos relacional en MySQL / MariaDB 
+con codificación utf8mb4 (soporte completo para caracteres internacionales, tildes 
+y símbolos especiales).
+
+2.1. ESTRUCTURA DE TABLAS Y RELACIONES
+--------------------------------------------------------------------------------
+• TABLA `visitantes`:
+  - Almacena el registro de asistentes (estudiantes y profesionales).
+  - Campos: id_visitante (PK auto-incremental), nombre, apellidos, email (único), 
+    password (almacena el hash seguro generado por PHP, nunca la contraseña en texto plano), 
+    estudios, sector_interes y biografía/perfil.
+  - Integración de personalización visual: columna `imagen` (MEDIUMTEXT) para 
+    almacenar fotos de perfil en formato Data URL (base64) y `color_avatar` para 
+    asignar un color identificativo en caso de no subir foto.
+
+• TABLA `empresas`:
+  - Almacena las empresas participantes y reclutadores de la feria.
+  - Campos: id_empresa (PK), nombre_empresa, persona_contacto, sector profesional, 
+    descripcion, email (único para autenticación), password hasheada, telefono y 
+    sitio_web (enlace directo donde los candidatos envían su CV).
+  - Incluye campos de identidad corporativa (`imagen` para el logo y `color_avatar`).
+
+• TABLA `stands`:
+  - Asigna los puestos físicos dentro del recinto ferial a cada empresa.
+  - Llave foránea (`id_empresa`) vinculada a la tabla empresas con borrado en cascada 
+    (ON DELETE CASCADE). Si se da de baja una empresa, su stand se libera automáticamente.
+  - Restricciones de integridad:
+    * UNIQUE (numero): Impide que dos empresas tengan el mismo número de stand.
+    * UNIQUE (id_empresa): Garantiza que cada empresa solo tenga un stand asignado.
+
+• TABLA `votos`:
+  - Controla el proceso de votación de los visitantes hacia las empresas.
+  - Regla de negocio blindada por base de datos: `UNIQUE (id_visitante)`. Esto 
+    impide físicamente que un usuario vote más de una vez, asegurando un concurso limpio.
+  - Almacena la fecha y hora del voto (CURRENT_TIMESTAMP) y mantiene integridad referencial 
+    en cascada tanto con visitantes como con empresas.
+
+• TABLA `ranking`:
+  - Tabla desnormalizada y optimizada para consulta ultrarrápida.
+  - Almacena el recuento consolidado `total_votos` por cada empresa.
+  - Evita tener que ejecutar consultas pesadas tipo `COUNT(*)` sobre miles de registros 
+    cada vez que alguien visita la página del ranking, garantizando máximo rendimiento.
+
+2.2. AUTOMATIZACIÓN Y LÓGICA DE NEGOCIO MEDIANTE TRIGGERS
+--------------------------------------------------------------------------------
+Para garantizar que el ranking se actualice en milisegundos sin sobrecargar el 
+servidor PHP, programé la lógica directamente en el motor de base de datos:
+
+• Trigger `sumar_voto`:
+  - Se ejecuta automáticamente tras insertar un registro en la tabla `votos` 
+    (AFTER INSERT ON votos).
+  - Realiza un `INSERT INTO ranking ... ON DUPLICATE KEY UPDATE total_votos = total_votos + 1`. 
+    Si la empresa no figuraba en el ranking la crea con 1 voto; si ya existía, suma +1 
+    al instante de forma atómica.
+
+• Trigger `restar_voto`:
+  - Se ejecuta automáticamente si se elimina un voto (AFTER DELETE ON votos).
+  - Resta el voto de la tabla ranking usando `GREATEST(total_votos - 1, 0)` para asegurar 
+    que nunca existan puntuaciones negativas.
+
+2.3. MIGRACIÓN Y EVOLUCIÓN DEL ESQUEMA (`migracion.sql`)
+--------------------------------------------------------------------------------
+Desarrollé el script de migración para actualizar bases de datos en producción sin 
+borrar los datos existentes. Utiliza sentencias `ALTER TABLE` para incorporar 
+los campos de avatares, contraseñas de empresas y restricciones de unicidad sobre 
+el email corporativo.
+
+
+================================================================================
+3. TRABAJO REALIZADO EN DISEÑO GRÁFICO, UI/UX Y ESTÉTICA VISUAL
+================================================================================
+
+El objetivo era romper con el aspecto plano o básico de las páginas web tradicionales 
+y dotar a la plataforma de una estética moderna, tecnológica y elegante, acorde al 
+prestigio de La Salle y el Desafío Santander.
+
+3.1. FONDOS INTERACTIVOS CON CANVAS Y MATEMÁTICAS EN JS
+--------------------------------------------------------------------------------
+Creé sistemas de partículas en tiempo real que reaccionan al usuario, renderizados 
+mediante Canvas HTML5 a 60 FPS:
+
+• Fondo Interactivo de Ranking (`js/ranking-bg.js`):
+  - Canvas a pantalla completa con algoritmo de partículas en forma de estrellas de 
+    4 puntas (`drawStar4`), calculadas trigonométricamente con picos y valles.
+  - Resplandor y halo luminoso (`shadowBlur` y `shadowColor`) en tonos dorados (#f5c842) 
+    y azul celestial (#c8d8ff / #6ea8fe).
+  - Ciclo de vida completo para cada partícula:
+    * Fade In: aparición suave y progresiva con opacidad variable.
+    * Visible: estancia con micro-pulsación de brillo.
+    * Fade Out: desvanecimiento suave antes de renacer en una nueva posición aleatoria.
+  - Efecto de iluminación interactiva (Spotlight) y Parallax suave en función del 
+    movimiento del cursor del ratón (`mousemove`), generando una sensación de profundidad 3D.
+
+• Fondo Interactivo de Nosotros (`js/nosotros-bg.js`):
+  - Simulación de constelaciones con más de 100 estrellas circulares dinámicas.
+  - Control de estados con "stagger" inicial para que no todas las partículas nazcan 
+    a la vez, logrando un movimiento orgánico y natural.
+  - Parallax suave con atenuación y transición acelerada por hardware (`will-change: transform`).
+
+3.2. DISEÑO DE INTERFAZ Y ESTILOS CSS AVANZADOS
+--------------------------------------------------------------------------------
+• Efecto Glassmorphism en el Ranking (`css/ranking.css`):
+  - Filas de la tabla con estética de cristal translúcido: fondo semitransparente 
+    `rgba(255, 255, 255, 0.08)`, borde fino translúcido y filtro de desenfoque de fondo 
+    (`backdrop-filter: blur(10px)`).
+  - Destacado visual especial (puesto #1 de oro) con resplandor dorado 
+    `rgba(245, 200, 66, 0.18)` y tipografía en negrita dorada.
+  - Microinteracciones: efecto `hover` que eleva ligeramente la fila (`transform: scale(1.01)`) 
+    y aumenta el brillo al pasar el cursor.
+
+• Sección del Equipo en "Nosotros" (`css/nosotros.css` y `nosotros.html`):
+  - Maquetación responsiva con CSS Grid adaptativa a dispositivos móviles y escritorio.
+  - Diseño de tarjetas de perfil con avatares circulares destacados, bordes blancos 
+    y sombras suaves (`box-shadow: 0 8px 24px rgba(16, 21, 61, 0.12)`).
+  - Efecto Hover dinámico sobre los miembros: escalado suave (`transform: scale(1.07)`) 
+    con anillo dorado brillante (`box-shadow: 0 0 0 4px #f5c842, 0 12px 32px rgba(...)`) 
+    y enlace directo a las redes sociales/Instagram.
+
+3.3. TRATAMIENTO DE RECURSOS GRÁFICOS Y COMPOSICIÓN VISUAL
+--------------------------------------------------------------------------------
+• Generación, selección y adaptación de imágenes clave para los fondos:
+  - `Imagenes/rank.png`: Imagen de fondo optimizada y ajustada para la sección de ranking.
+  - `Imagenes/nosotros_ig.png`: Imagen de fondo envolvente para la sección de nosotros.
+  - `Imagenes/imagen1.png`: Apoyo gráfico al proyecto.
+• Edición y recorte de imágenes del equipo (`anthony.jpeg`, `Dani.jpg`, `Raul.png`) con 
+  encuadre centrado y proporciones uniformes (`aspect-ratio: 1; object-fit: cover`).
+• Tipografía y Paleta Cromática:
+  - Integración de tipografía moderna "Bricolage Grotesque" para titulares legibles y con carácter.
+  - Capas de oscuridad superpuestas (`backdrop-filter` con tintes azul marino oscuro) para 
+    garantizar que los textos blancos tengan un contraste 100% accesible y legible sobre 
+    los fondos dinámicos.
+
+
+================================================================================
+4. CONCLUSIÓN Y VALOR APORTADO AL PROYECTO
+================================================================================
+Con este trabajo he aportado al proyecto:
+1) Una base de datos sólida, normalizada y profesional que asegura la persistencia 
+   de la información, la seguridad de las contraseñas, la integridad de los stands 
+   y la fiabilidad del concurso sin posibilidad de votos duplicados o desincronizados.
+2) Una identidad visual moderna, pulida y con un acabado estético de alto nivel, 
+   combinando diseño gráfico, microinteracciones y efectos visuales interactivos 
+   que hacen que navegar por la web resulte atractivo y profesional.
+================================================================================
