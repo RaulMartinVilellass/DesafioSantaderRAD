@@ -35,8 +35,8 @@ try {
         $sector = texto($d['sector'] ?? '', 100);
         if ($completo === '') error('Escribe tu nombre.');
         $partes = preg_split('/\s+/', $completo, 2);
-        $nombre = mb_substr($partes[0], 0, 100);
-        $apellidos = mb_substr($partes[1] ?? '', 0, 150);
+        $nombre = texto($partes[0], 100);
+        $apellidos = texto($partes[1] ?? '', 150);
 
         $sql = 'UPDATE visitantes SET nombre = ?, apellidos = ?, estudios = ?, sector_interes = ?';
         $par = [$nombre, $apellidos, $estudios, $sector];

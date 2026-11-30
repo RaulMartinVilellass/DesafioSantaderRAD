@@ -18,8 +18,8 @@ if (correo_en_uso($email)) error('Ya existe una cuenta con ese correo.', 409);
 
 // "Nombre y apellidos" llega en un solo campo: separamos por el primer espacio
 $partes    = preg_split('/\s+/', $completo, 2);
-$nombre    = mb_substr($partes[0], 0, 100);
-$apellidos = mb_substr($partes[1] ?? '', 0, 150);
+$nombre    = texto($partes[0], 100);
+$apellidos = texto($partes[1] ?? '', 150);
 
 try {
     $st = db()->prepare(

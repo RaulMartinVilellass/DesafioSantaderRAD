@@ -5,6 +5,12 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
+ini_set('display_errors', '0');
+set_exception_handler(function (Throwable $e) {
+    error_log(get_class($e) . ': ' . $e->getMessage() . ' en ' . $e->getFile() . ':' . $e->getLine());
+    error('Error interno. Consulta el registro de errores de PHP del servidor.', 500);
+});
+
 // Sesión con cookie segura dentro de lo posible
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 session_set_cookie_params([
@@ -30,7 +36,8 @@ function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
         $c = require __DIR__ . '/config.php';
-        $dsn = $c['dsn'] ?? "mysql:host={$c['host']};dbname={$c['dbname']};charset=utf8mb4";
+        $puerto = (int)($c['port'] ?? 3306);
+        $dsn = $c['dsn'] ?? "mysql:host={$c['host']};port={$puerto};dbname={$c['dbname']};charset=utf8mb4";
         try {
             $pdo = new PDO($dsn, $c['user'] ?? null, $c['pass'] ?? null, [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -72,7 +79,13 @@ function entrada(): array {
 
 function texto($valor, int $max): string {
     $valor = trim((string)($valor ?? ''));
-    return mb_substr($valor, 0, $max);
+    if (function_exists('mb_substr')) {
+        return mb_substr($valor, 0, $max, 'UTF-8');
+    }
+    if (preg_match('/^.{0,' . $max . '}/us', $valor, $coincidencias) !== 1) {
+        error('El texto contiene caracteres no válidos.');
+    }
+    return $coincidencias[0];
 }
 
 function visitante_actual(): ?int {
