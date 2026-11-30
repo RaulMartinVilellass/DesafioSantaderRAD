@@ -634,3 +634,12 @@ header {
  .navbar-header .header-container { flex-wrap:wrap; }
  .navbar-header .nav-menu { display:none !important; }
 }
+.navbar-header .highlight-col {
+  min-width: 0;
+  white-space: normal;
+}
+
+.navbar-header .highlight-col p {
+  text-wrap: pretty;
+  line-height: 1.45;
+}
