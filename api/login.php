@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/db.php';
+require __DIR__ . '/stand_auto.php';
 solo('POST');
 $d = entrada();
 
@@ -28,5 +29,10 @@ if (!$u || !$u['password'] || !password_verify($clave, $u['password'])) {
 }
 
 iniciar_sesion($tipo, (int)$u['id'], $u['nombre']);
+
+// Si es una empresa que todavía no tenía stand, se le crea ahora
+if ($tipo === 'empresa') {
+    try { asegurar_stand((int)$u['id']); } catch (PDOException $e) { error_log($e->getMessage()); }
+}
 
 responder(['ok' => true, 'nombre' => $u['nombre'], 'tipo' => $tipo]);

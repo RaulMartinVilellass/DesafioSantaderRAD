@@ -124,7 +124,27 @@
 <canvas id="fondo-stands" aria-hidden="true"></canvas>
 
 <main>
-<section class="cabecera-pagina"><div class="wrap"><h1>Stands</h1><p>Pasea por los stands de las empresas participantes y vota a tu favorita.</p></div></section><section class="seccion wrap"><div class="filtros"><button type="button" data-f="todos" class=on>Todos</button><button type="button" data-f="tecnologia">Tecnología</button><button type="button" data-f="diseno">Diseño</button><button type="button" data-f="salud">Salud</button><button type="button" data-f="logistica">Logística</button><button type="button" data-f="otro">Otros</button></div><p class="nota" id="aviso" role="status"></p><div class="rejilla" id="rejilla"><p class="nota">Cargando stands…</p></div></section>
+<section class="cabecera-pagina"><div class="wrap"><h1>Stands</h1><p>Pasea por los stands de las empresas participantes y vota a tu favorita.</p></div></section><section class="seccion wrap"><div class="filtros"><button type="button" data-f="todos" class=on>Todos</button><button type="button" data-f="tecnologia">Tecnología</button><button type="button" data-f="diseno">Diseño</button><button type="button" data-f="salud">Salud</button><button type="button" data-f="logistica">Logística</button><button type="button" data-f="otro">Otros</button></div><p class="nota" id="aviso" role="status"></p>
+<div class="mapa-3d" id="mapa-3d">
+  <div class="mapa-barra">
+    <div>
+      <h2 class="mapa-titulo">Mapa de la feria</h2>
+      <p class="mapa-ayuda">Arrastra para girar, rueda o pellizca para acercar y pulsa un stand para ver la empresa.</p>
+    </div>
+    <div class="mapa-controles">
+      <label class="mapa-ir"><span class="sr">Ir a un stand</span><select id="mapa-ir"><option value="">Ir a un stand…</option></select></label>
+      <button type="button" class="mapa-btn mapa-btn-mio" id="mapa-mio" hidden>★ Mi stand</button>
+      <button type="button" class="mapa-btn" id="mapa-reset">Vista general</button>
+    </div>
+  </div>
+  <div class="mapa-lienzo" id="mapa-lienzo">
+    <p class="mapa-estado" id="mapa-estado">Cargando mapa…</p>
+    <aside class="mapa-ficha" id="mapa-ficha" hidden aria-live="polite"></aside>
+    <div class="mapa-leyenda" id="mapa-leyenda"></div>
+  </div>
+</div>
+<h2 class="listado-titulo">Todas las empresas</h2>
+<div class="rejilla" id="rejilla"><p class="nota">Cargando stands…</p></div></section>
 </main>
 
 <footer class="pie">
@@ -141,13 +161,16 @@
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/fondo-stands.js"></script>
+<script src="js/stands-demo.js"></script>
+<!-- Mapa 3D: js/mapa-stands.js compilado con Three.js en un solo archivo (funciona también sin servidor de módulos) -->
+<script src="js/mapa-stands.min.js?v=3" defer></script>
 <script>
 (function () {
   var rejilla = document.getElementById("rejilla");
   var aviso = document.getElementById("aviso");
   var botones = document.querySelectorAll(".filtros button");
   var CLAVES = ["tecnologia", "diseno", "salud", "logistica"];
-  var filtro = "todos", datos = [], logueado = false, voto = null, esEmpresa = false;
+  var filtro = "todos", datos = [], logueado = false, voto = null, esEmpresa = false, idEmpresa = null;
 
   function slug(s) {
     s = (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -159,14 +182,35 @@
     if (texto !== undefined) e.textContent = texto;
     return e;
   }
+  // Comparte el estado con el mapa 3D (js/mapa-stands.js)
+  function avisarMapa() {
+    window.estadoStands = { datos: datos, logueado: logueado, voto: voto, esEmpresa: esEmpresa, idEmpresa: idEmpresa, filtro: filtro, cargado: true };
+    document.dispatchEvent(new CustomEvent("stands:estado", { detail: window.estadoStands }));
+  }
+  window.slugSector = slug;
+  // Abierta con doble clic (file://) no hay servidor: se usan stands de ejemplo
+  var demo = location.protocol === "file:" && Array.isArray(window.STANDS_DEMO);
+  window.votarStand = function (id) {
+    var peticion = demo ? Promise.resolve({ ok: true }) : api("votar", { id_empresa: id });
+    return peticion.then(function (r) {
+      if (r.ok) {
+        voto = id;
+        datos.forEach(function (d) { if (Number(d.id_empresa) === id && d.votos != null) d.votos = Number(d.votos) + 1; });
+        aviso.textContent = demo ? "¡Gracias por votar! (modo demostración: el voto no se guarda)" : "¡Gracias por votar!"; pintar(); }
+      else { aviso.textContent = r.error; }
+      return r;
+    });
+  };
+
   function aplicarFiltro() {
     rejilla.querySelectorAll(".stand").forEach(function (s) {
       s.classList.toggle("oculto", filtro !== "todos" && s.dataset.s !== filtro);
     });
+    avisarMapa();
   }
   function pintar() {
     rejilla.textContent = "";
-    if (!datos.length) { rejilla.appendChild(nodo("p", "nota", "Todavía no hay empresas registradas.")); return; }
+    if (!datos.length) { rejilla.appendChild(nodo("p", "nota", "Todavía no hay empresas registradas.")); avisarMapa(); return; }
     datos.forEach(function (d) {
       var a = nodo("article", "stand");
       a.dataset.s = slug(d.sector);
@@ -206,27 +250,40 @@
   }
   function votar(id, b) {
     b.disabled = true;
-    api("votar", { id_empresa: id }).then(function (r) {
-      if (r.ok) { voto = id; aviso.textContent = "¡Gracias por votar!"; pintar(); }
-      else { aviso.textContent = r.error; b.disabled = false; }
-    });
+    window.votarStand(id).then(function (r) { if (!r.ok) b.disabled = false; });
   }
 
+  function elegirFiltro(f) {
+    botones.forEach(function (x) { x.classList.toggle("on", x.dataset.f === f); });
+    filtro = f;
+    aplicarFiltro();
+  }
   botones.forEach(function (b) {
-    b.addEventListener("click", function () {
-      botones.forEach(function (x) { x.classList.remove("on"); });
-      b.classList.add("on");
-      filtro = b.dataset.f;
-      aplicarFiltro();
-    });
+    b.addEventListener("click", function () { elegirFiltro(b.dataset.f); });
   });
+  // Los enlaces del menú llegan con ?sector=tecnologia, etc.
+  var pedido = new URLSearchParams(location.search).get("sector");
+  if (pedido && document.querySelector('.filtros button[data-f="' + pedido.replace(/[^a-z]/g, "") + '"]')) {
+    filtro = pedido.replace(/[^a-z]/g, "");
+    botones.forEach(function (x) { x.classList.toggle("on", x.dataset.f === filtro); });
+  }
 
-  Promise.all([api("stands"), sesion]).then(function (res) {
+  var carga = demo
+    ? Promise.resolve([{ ok: true, stands: window.STANDS_DEMO }, { ok: true, logueado: true, tipo: "visitante", voto: null }])
+    : Promise.all([api("stands"), sesion]);
+  carga.then(function (res) {
     var s = res[0], me = res[1];
-    if (!s.ok) { rejilla.textContent = ""; rejilla.appendChild(nodo("p", "nota", s.error)); return; }
+    if (demo) aviso.textContent = "Modo demostración: estás viendo stands de ejemplo porque la página se ha abierto sin servidor. Los votos no se guardan.";
+    if (!s.ok) {
+      rejilla.textContent = ""; rejilla.appendChild(nodo("p", "nota", s.error));
+      document.dispatchEvent(new CustomEvent("stands:error", { detail: s.error }));
+      window.estadoStands = { error: s.error };
+      return;
+    }
     datos = s.stands;
     logueado = !!(me.ok && me.logueado);
     esEmpresa = logueado && me.tipo === "empresa";
+    idEmpresa = esEmpresa && me.id != null ? Number(me.id) : null;
     voto = logueado ? me.voto : null;
     pintar();
   });

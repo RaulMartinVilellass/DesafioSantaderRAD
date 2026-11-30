@@ -2,6 +2,7 @@
 // Guarda los cambios del perfil de la persona con sesión (visitante o empresa).
 // Si "imagen" no viene en la petición se deja la que había; si viene vacía, se quita.
 require __DIR__ . '/db.php';
+require __DIR__ . '/stand_auto.php';
 solo('POST');
 $d = entrada();
 
@@ -29,6 +30,7 @@ try {
         $par[] = $idE;
         db()->prepare($sql)->execute($par);
         $_SESSION['nombre'] = $nombre;
+        actualizar_stand($idE);   // el stand sigue al sector y la descripción nuevos
     } else {
         $completo = texto($d['nombre'] ?? '', 250);
         $estudios = texto($d['estudios'] ?? '', 150);

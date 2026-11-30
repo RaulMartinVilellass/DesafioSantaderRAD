@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/db.php';
+require __DIR__ . '/stand_auto.php';
 solo('POST');
 $d = entrada();
 
@@ -33,7 +34,15 @@ try {
     error('No se pudo registrar la empresa.', 500);
 }
 
+// Su stand se crea con los datos que ha puesto (sector y descripción)
+try {
+    $stand = asegurar_stand($id);
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+    $stand = null;
+}
+
 // Dejamos a la empresa con la sesión iniciada
 iniciar_sesion('empresa', $id, $empresa);
 
-responder(['ok' => true, 'nombre' => $empresa, 'tipo' => 'empresa'], 201);
+responder(['ok' => true, 'nombre' => $empresa, 'tipo' => 'empresa', 'stand' => $stand], 201);
