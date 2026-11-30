@@ -20,3 +20,60 @@ main, .pie { position: relative; z-index: 1; }
 .stand-cab { margin-bottom: 12px; }
 .enlace-cv { display: inline-block; margin: -8px 0 18px; font-weight: 700; color: var(--blue); text-decoration: underline; }
 .enlace-cv:hover { color: var(--navy); }
+
+/* ---------- Mapa 3D de la feria (azul, amarillo y blanco) ---------- */
+.mapa-3d { position: relative; margin-bottom: 56px; border-radius: 30px; overflow: hidden; color: #fff;
+  background: linear-gradient(160deg, #1a2470 0%, #10153d 55%, #070d2b 100%);
+  box-shadow: 0 24px 60px rgba(16, 21, 61, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.mapa-3d::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 2;
+  background: linear-gradient(90deg, var(--yellow), #fff 50%, var(--yellow)); }
+.mapa-barra { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; padding: 26px 28px 20px; }
+.mapa-titulo { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; color: #fff; }
+.mapa-titulo::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 12px var(--yellow); vertical-align: middle; }
+.mapa-ayuda { margin-top: 6px; color: rgba(255, 255, 255, 0.72); font-size: 0.92rem; }
+.mapa-controles { display: flex; flex-wrap: wrap; gap: 10px; }
+.mapa-ir select, .mapa-btn { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 10px 18px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.mapa-ir select { max-width: 250px; }
+.mapa-ir select option, .mapa-ir select optgroup { color: var(--navy); background: #fff; }
+.mapa-btn:hover, .mapa-ir select:hover { background: #fff; color: var(--navy); border-color: #fff; }
+.mapa-btn-mio { background: var(--yellow); border-color: var(--yellow); color: var(--navy); box-shadow: 0 6px 18px rgba(255, 230, 0, 0.35); }
+.mapa-btn-mio:hover { background: #fff; border-color: #fff; }
+.mapa-btn[hidden] { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.mapa-lienzo { position: relative; height: clamp(400px, 66vh, 660px); background: #070d2b; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.mapa-lienzo canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.mapa-lienzo canvas:active { cursor: grabbing; }
+.mapa-estado { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+.mapa-estado[hidden] { display: none; }
+
+.mapa-leyenda { position: absolute; left: 16px; top: 16px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.mapa-leyenda-item { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: rgba(16, 21, 61, 0.78); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px); color: #fff; font-size: 0.82rem; font-weight: 700; }
+.mapa-leyenda-item i { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+
+.mapa-ficha { position: absolute; top: 16px; right: 16px; width: min(330px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 22px 22px; border-radius: 24px; background: #fff; color: var(--navy); border-top: 6px solid var(--yellow); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); animation: ficha-entra 0.25s ease-out; }
+.mapa-ficha[hidden] { display: none; }
+.mapa-ficha-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-right: 30px; }
+.mapa-ficha-cab .etiqueta { margin: 0; }
+.mapa-ficha h3 { font-size: 1.35rem; line-height: 1.15; margin-bottom: 6px; }
+.mapa-ficha-mio { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 999px; background: var(--yellow); font-size: 0.85rem; font-weight: 800; }
+.mapa-ficha-ubic { font-size: 0.88rem; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+.mapa-ficha-desc { color: var(--dim); font-size: 0.95rem; margin-bottom: 12px; }
+.mapa-ficha-votos { margin-bottom: 16px; padding: 4px 12px; border-radius: 10px; background: #eef1ff; color: var(--blue); font-size: 0.88rem; font-weight: 800; }
+.mapa-ficha .enlace-cv { margin: 0 0 16px; }
+.mapa-ficha .btn { padding: 11px 24px; font-size: 0.95rem; }
+.mapa-ficha button.btn { border: 0; cursor: pointer; font: inherit; font-weight: 700; padding: 11px 24px; font-size: 0.95rem; }
+.mapa-ficha-cerrar { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #eef1ff; color: var(--navy); font-size: 0.95rem; cursor: pointer; }
+.mapa-ficha-cerrar:hover { background: var(--navy); color: #fff; }
+@keyframes ficha-entra { from { opacity: 0; transform: translateY(-8px); } }
+
+.listado-titulo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 18px; }
+
+@media (max-width: 640px) {
+  .mapa-lienzo { height: 72vh; }
+  .mapa-ficha { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; max-height: 55%; }
+  .mapa-leyenda { top: 12px; left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapa-ficha { animation: none; }
+}

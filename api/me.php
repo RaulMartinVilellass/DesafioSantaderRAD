@@ -15,6 +15,7 @@ if ($idE !== null) {
         'ok'       => true,
         'logueado' => true,
         'tipo'     => 'empresa',
+        'id'       => $idE,
         'nombre'   => $e['nombre_empresa'],
         'imagen'   => $e['imagen'] ?: null,
         'color'    => $e['color_avatar'] ?: null,
