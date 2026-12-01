@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/comun.css?v=tour2">
-  <link rel="stylesheet" href="css/index.css?v=4">
+  <link rel="stylesheet" href="css/index.css?v=5">
 </head>
 <body>
 
@@ -122,11 +122,12 @@
     </div>
   </header>
 
+<canvas id="fondo-hero" aria-hidden="true"></canvas>
+
 <main>
 
   <!-- HERO -->
   <section class="hero">
-    <canvas id="fondo-hero" aria-hidden="true"></canvas>
     <div class="hero-inner">
 
       <div>
@@ -175,31 +176,7 @@
   <!-- CÓMO FUNCIONA -->
 
 
-  <!-- EMPRESA / VISITANTE -->
-  <section class="partido">
-    <article class="mitad mitad-empresa">
-      <h3>Soy empresa</h3>
-      <p>Da a conocer tu proyecto y encuentra a las personas que lo harán crecer.</p>
-      <ul>
-        <li>Monta tu stand virtual</li>
-        <li>Presenta tus proyectos y ofertas</li>
-        <li>Conoce a estudiantes y recién titulados</li>
-      </ul>
-      <a href="registro-empresa.html" class="btn btn-navy">Participar como empresa</a>
-    </article>
-
-    <article class="mitad mitad-visitante">
-      <h3>Soy visitante</h3>
-      <p>Explora, pregunta y deja que las empresas te conozcan.</p>
-      <br/>
-      <ul>
-        <li>Visita los stands cuando quieras</li>
-        <li>Aprende de líderes del sector</li>
-        <li>Acumula puntos en el ranking</li>
-      </ul>
-      <a href="registro-visitante.html" class="btn btn-yellow">Registrarme como visitante</a>
-    </article>
-  </section>
+  
   <section class="como">
     <div class="contenedor">
       <h2 class="titulo-seccion">Así funciona la feria</h2>
@@ -257,7 +234,31 @@
       </div>
     </div>
   </section>
+  <!-- EMPRESA / VISITANTE -->
+  <section class="partido">
+    <article class="mitad mitad-empresa">
+      <h3>Soy empresa</h3>
+      <p>Da a conocer tu proyecto y encuentra a las personas que lo harán crecer.</p>
+      <ul>
+        <li>Monta tu stand virtual</li>
+        <li>Presenta tus proyectos y ofertas</li>
+        <li>Conoce a estudiantes y recién titulados</li>
+      </ul>
+      <a href="registro-empresa.html" class="btn btn-navy">Participar como empresa</a>
+    </article>
 
+    <article class="mitad mitad-visitante">
+      <h3>Soy visitante</h3>
+      <p>Explora, pregunta y deja que las empresas te conozcan.</p>
+      <br/>
+      <ul>
+        <li>Visita los stands cuando quieras</li>
+        <li>Aprende de líderes del sector</li>
+        <li>Acumula puntos en el ranking</li>
+      </ul>
+      <a href="registro-visitante.html" class="btn btn-yellow">Registrarme como visitante</a>
+    </article>
+  </section>
 </main>
 
 <footer class="pie">
@@ -298,7 +299,7 @@
   actualizar();
 </script>
 
-<script src="js/fondo-hero.js?v=4"></script>
+<script src="js/fondo-hero.js?v=5"></script>
 <script src="js/api.js"></script>
 <script src="js/perfil.js?v=tour2"></script>
 <script>
