@@ -4,9 +4,11 @@
    Usa los mismos datos que la rejilla de stands.html (evento "stands:estado")
    y vota con window.votarStand().
    OJO: la página carga js/mapa-stands.min.js. Si cambias este archivo, vuelve a generarlo con:
-   npx esbuild js/mapa-stands.js --bundle --minify --format=iife --alias:three=./js/lib/three.module.min.js --outfile=js/mapa-stands.min.js */
+   npx esbuild js/mapa-stands.js --bundle --minify --format=iife --alias:three=./js/lib/three.module.min.js --loader:.jpg=dataurl --outfile=js/mapa-stands.min.js */
 import * as THREE from "three";
 import { OrbitControls } from "./lib/OrbitControls.js";
+// Textura del suelo (Imagenes/suelo-mapa.jpg). Va incrustada en el .min.js para que funcione también con doble clic
+import sueloUrl from "../Imagenes/suelo-mapa.jpg";
 
 const lienzo = document.getElementById("mapa-lienzo");
 const estadoTxt = document.getElementById("mapa-estado");
@@ -368,20 +370,21 @@ function construir(datos) {
   limites.getSize(tam);
   radio = Math.max(tam.x, tam.z, 12) / 2;
 
-  // Suelo azul brillante y rejilla
+  // Suelo con la textura de baldosas azules (cada imagen tiene 4x4 baldosas y ocupa 12 m)
   const lado = Math.max(tam.x, tam.z) + 60;
+  const texSuelo = new THREE.TextureLoader().load(sueloUrl);
+  texSuelo.colorSpace = THREE.SRGBColorSpace;
+  texSuelo.wrapS = texSuelo.wrapT = THREE.RepeatWrapping;
+  texSuelo.repeat.set(lado / 12, lado / 12);
+  texSuelo.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const suelo = new THREE.Mesh(
     new THREE.PlaneGeometry(lado, lado),
-    new THREE.MeshStandardMaterial({ color: "#121c63", roughness: 0.45, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ map: texSuelo, color: "#c9d2ff", roughness: 0.4, metalness: 0.15 })
   );
   suelo.rotation.x = -Math.PI / 2;
   suelo.position.set(centro.x, 0, centro.z);
   suelo.receiveShadow = true;
   escena.add(suelo);
-
-  const rejilla = new THREE.GridHelper(Math.ceil(lado), Math.ceil(lado / 2), "#2f40b0", "#1d2a85");
-  rejilla.position.set(centro.x, 0.006, centro.z);
-  escena.add(rejilla);
 
   // Alfombra amarilla desde la entrada
   const frente = limites.max.z;
@@ -722,6 +725,20 @@ function volarA(pos, objetivo) {
 }
 
 /* ---------- Filtros y estado ---------- */
+// Mismo criterio que la lista: sector, favoritos (guardados en el navegador) y texto del buscador
+function visibleSegunFiltros(d, filtro) {
+  let ok;
+  if (!filtro || filtro === "todos") ok = true;
+  else if (filtro === "favoritos") {
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem("lsbm_favs") || "[]").map(Number); } catch (e) { favs = []; }
+    ok = favs.indexOf(Number(d.id_empresa)) >= 0;
+  } else ok = slug(d.sector) === filtro;
+  const buscador = document.getElementById("buscar-stand");
+  const q = buscador ? buscador.value.trim().toLowerCase() : "";
+  if (ok && q) ok = [d.nombre_empresa, d.sector, d.descripcion].join(" ").toLowerCase().indexOf(q) >= 0;
+  return ok;
+}
 function aplicarEstado(e) {
   estado = e;
   if (e.error) {
@@ -742,7 +759,7 @@ function aplicarEstado(e) {
     estadoTxt.hidden = true;
   }
   stands.forEach((s) => {
-    s.objetivoOpacidad = e.filtro === "todos" || slug(s.d.sector) === e.filtro ? 1 : 0.12;
+    s.objetivoOpacidad = visibleSegunFiltros(s.d, e.filtro) ? 1 : 0.12;
   });
   if (elegido !== null && porId.get(elegido).objetivoOpacidad < 1) seleccionar(null);
 
