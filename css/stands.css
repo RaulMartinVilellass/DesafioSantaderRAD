@@ -77,3 +77,16 @@ main, .pie { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .mapa-ficha { animation: none; }
 }
+
+/* ---------- Fondo oscuro de la página (js/fondo-stands.js) ---------- */
+body.stands-oscuro { background: #070d2b; }
+.stands-oscuro .cabecera-pagina h1 { color: #fff; }
+.stands-oscuro .cabecera-pagina h1::after { content: ""; display: block; width: 64px; height: 6px; margin-top: 14px; border-radius: 999px; background: var(--yellow); }
+.stands-oscuro .cabecera-pagina p { color: rgba(255, 255, 255, 0.78); }
+.stands-oscuro .filtros button { border-color: rgba(255, 255, 255, 0.75); color: #fff; background: rgba(16, 21, 61, 0.45); backdrop-filter: blur(4px); }
+.stands-oscuro .filtros button:hover { background: #fff; color: var(--navy); border-color: #fff; }
+.stands-oscuro .filtros button.on { background: var(--yellow); color: var(--navy); border-color: var(--yellow); }
+.stands-oscuro .listado-titulo { color: #fff; }
+.stands-oscuro .rejilla > .nota { color: rgba(255, 255, 255, 0.8); }
+.stands-oscuro .stand { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4); border-top: 5px solid var(--yellow); }
+.stands-oscuro .mapa-3d { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }

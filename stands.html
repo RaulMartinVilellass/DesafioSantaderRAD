@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/comun.css?v=headerfix1">
   <link rel="stylesheet" href="css/stands.css">
 </head>
-<body>
+<body class="stands-oscuro">
 
       <header class="navbar-header">
     <div class="header-container">
@@ -160,7 +160,7 @@
 </footer>
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
-<script src="js/fondo-stands.js"></script>
+<script src="js/fondo-stands.js?v=2"></script>
 <script src="js/stands-demo.js"></script>
 <!-- Mapa 3D: js/mapa-stands.js compilado con Three.js en un solo archivo (funciona también sin servidor de módulos) -->
 <script src="js/mapa-stands.min.js?v=3" defer></script>
@@ -273,7 +273,13 @@
     : Promise.all([api("stands"), sesion]);
   carga.then(function (res) {
     var s = res[0], me = res[1];
-    if (demo) aviso.textContent = "Modo demostración: estás viendo stands de ejemplo porque la página se ha abierto sin servidor. Los votos no se guardan.";
+    // Sin PHP (GitHub Pages, Live Server…) la API no responde: también se usan los stands de ejemplo
+    if (!demo && !s.ok && Array.isArray(window.STANDS_DEMO)) {
+      demo = true;
+      s = { ok: true, stands: window.STANDS_DEMO };
+      me = { ok: true, logueado: true, tipo: "visitante", voto: null };
+    }
+    if (demo) aviso.textContent = "Modo demostración: no hay servidor PHP con la base de datos (por ejemplo en GitHub Pages o abriendo el archivo con doble clic), así que ves stands de ejemplo. Los votos no se guardan.";
     if (!s.ok) {
       rejilla.textContent = ""; rejilla.appendChild(nodo("p", "nota", s.error));
       document.dispatchEvent(new CustomEvent("stands:error", { detail: s.error }));
