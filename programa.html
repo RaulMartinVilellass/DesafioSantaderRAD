@@ -140,21 +140,25 @@
 </footer>
 
 <script src="js/api.js"></script>
-<script src="js/perfil.js"></script>
+<script src="js/perfil.js?v=tour2"></script>
 <script src="js/fondo-programa.js"></script>
 <script>
 (function () {
   var btns = document.querySelectorAll("#prog-filtros button");
   var items = document.querySelectorAll(".agenda li");
-  btns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      var f = b.dataset.franja;
-      btns.forEach(function (x) { x.classList.toggle("activo", x === b); });
-      items.forEach(function (li) {
-        li.classList.toggle("oculto", f !== "todas" && li.dataset.franja !== f);
-      });
+  function aplicar(f) {
+    btns.forEach(function (x) { x.classList.toggle("activo", x.dataset.franja === f); });
+    items.forEach(function (li) {
+      li.classList.toggle("oculto", f !== "todas" && li.dataset.franja !== f);
     });
+  }
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () { aplicar(b.dataset.franja); });
   });
+  var franjaUrl = new URLSearchParams(location.search).get("franja");
+  if (franjaUrl && document.querySelector('#prog-filtros button[data-franja="' + franjaUrl + '"]')) {
+    aplicar(franjaUrl);
+  }
 })();
 </script>
 </body>

@@ -597,6 +597,15 @@
     panel.appendChild(gOpc);
 
     // Restablecer
+    var btnTour = nodo("button", "config-btn config-reset", "🧭 Iniciar tour guiado");
+    btnTour.type = "button";
+    btnTour.style.borderStyle = "solid";
+    btnTour.addEventListener("click", function () {
+      cerrarPanelesConfig();
+      if (window.iniciarTourGuiado) window.iniciarTourGuiado(0);
+    });
+    panel.appendChild(btnTour);
+
     var btnReset = nodo("button", "config-btn config-reset", "Restablecer configuración");
     btnReset.type = "button";
     btnReset.addEventListener("click", function () {
@@ -830,4 +839,312 @@
     });
   };
   window.activarReveladoScroll();
+
+  /* ---------- Desplegables del índice con enlaces reales de cada apartado ---------- */
+  (function actualizarDesplegables() {
+    var menusCfg = {
+      "programa.html": {
+        cols: [
+          {
+            titulo: "Agenda del día",
+            enlaces: [
+              { href: "programa.html", texto: "Ver agenda completa" },
+              { href: "programa.html?franja=manana", texto: "Mañana (10:00 – 12:00)" },
+              { href: "programa.html?franja=tarde", texto: "Talleres y premios (16:00 – 18:00)" }
+            ]
+          }
+        ],
+        destacado: { badge: "Cierre de feria", texto: "18:00 · Entrega de premios y resultados del ranking." }
+      },
+      "stands.html": {
+        cols: [
+          {
+            titulo: "Sectores",
+            enlaces: [
+              { href: "stands.html?sector=tecnologia", texto: "Tecnología y software" },
+              { href: "stands.html?sector=diseno", texto: "Diseño y creatividad" },
+              { href: "stands.html?sector=salud", texto: "Salud y bienestar" },
+              { href: "stands.html?sector=logistica", texto: "Logística y operaciones" }
+            ]
+          },
+          {
+            titulo: "Explora y participa",
+            enlaces: [
+              { href: "stands.html", texto: "Mapa 3D y todos los stands" },
+              { href: "registro-empresa.html", texto: "Registrar una empresa" }
+            ]
+          }
+        ]
+      },
+      "ranking.html": {
+        cols: [
+          {
+            titulo: "Clasificación",
+            enlaces: [
+              { href: "ranking.html#podio", texto: "Podio Top 3" },
+              { href: "ranking.html#filas", texto: "Tabla completa de votos" }
+            ]
+          }
+        ],
+        destacado: { badge: "Votación abierta", texto: "Inicia sesión como visitante y vota tu stand favorito." }
+      },
+      "concurso.html": {
+        cols: [
+          {
+            titulo: "Premios €50",
+            enlaces: [
+              { href: "concurso.html#categorias", texto: "Ver las 4 categorías" },
+              { href: "concurso.html#premio-concursos", texto: "Cómo se decide el premio" }
+            ]
+          },
+          {
+            titulo: "Participación",
+            enlaces: [
+              { href: "concurso.html#calendario", texto: "Fechas de entrega" },
+              { href: "concurso.html#modal-participar", texto: "Cómo participar (@FeriaLSBM)" }
+            ]
+          }
+        ]
+      },
+      "centros.html": {
+        cols: [
+          {
+            titulo: "Red La Salle",
+            enlaces: [
+              { href: "centros.html", texto: "Centros participantes" },
+              { href: "registro-visitante.html", texto: "Registro de visitantes" }
+            ]
+          }
+        ]
+      }
+    };
+
+    document.querySelectorAll(".navbar-header .nav-item.dropdown").forEach(function (item) {
+      var link = item.querySelector(".nav-link");
+      var menu = item.querySelector(".dropdown-menu");
+      if (!link || !menu) return;
+      var href = (link.getAttribute("href") || "").split("?")[0].split("#")[0].toLowerCase();
+      var cfg = menusCfg[href];
+      if (!cfg) return;
+
+      var inner = nodo("div", "dropdown-inner");
+      cfg.cols.forEach(function (col) {
+        var c = nodo("div", "dropdown-col");
+        c.appendChild(nodo("h4", "", col.titulo));
+        col.enlaces.forEach(function (e) {
+          var a = nodo("a", "", e.texto);
+          a.href = e.href;
+          c.appendChild(a);
+        });
+        inner.appendChild(c);
+      });
+      if (cfg.destacado) {
+        var hc = nodo("div", "dropdown-col highlight-col");
+        hc.appendChild(nodo("span", "badge-new", cfg.destacado.badge));
+        hc.appendChild(nodo("p", "", cfg.destacado.texto));
+        inner.appendChild(hc);
+      }
+      menu.textContent = "";
+      menu.appendChild(inner);
+    });
+  })();
+
+  /* ---------- Tour guiado interactivo junto a cada elemento ---------- */
+  var TOUR_KEY = "lsbm_tour_visto";
+  var PASOS_TOUR = [
+    {
+      selector: "#contador, #mapa-3d, #podio, #prog-filtros, main h1",
+      titulo: "Bienvenido a La Salle Business Match",
+      texto: "Aquí tienes la cuenta atrás hasta el inicio de la feria y el punto de partida para explorar todas las secciones."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="programa.html"]',
+      titulo: "Programa del evento",
+      texto: "Consulta el horario completo, filtra por franja horaria y añade las charlas directamente a Google Calendar."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="stands.html"]',
+      titulo: "Stands y Mapa 3D",
+      texto: "Recorre la feria en 3D (también en pantalla completa), busca empresas, guarda tus favoritas con ★ y vota por tu preferida."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="ranking.html"]',
+      titulo: "Ranking en directo",
+      texto: "Sigue en tiempo real el podio Top 3 con las empresas más votadas y sus barras de progreso."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="concurso.html"]',
+      titulo: "Concurso en redes",
+      texto: "Participa en las 4 categorías de €50 en Instagram y TikTok mencionando a @FeriaLSBM."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="centros.html"]',
+      titulo: "Centros participantes",
+      texto: "Descubre los centros de la red La Salle que forman parte de la feria y la oferta formativa."
+    },
+    {
+      selector: '.navbar-header .nav-link[href="nosotros.html"]',
+      titulo: "Nosotros",
+      texto: "Conoce al equipo organizador detrás de La Salle Business Match."
+    },
+    {
+      selector: ".header-actions .enlace-login, .header-actions .usuario-menu",
+      titulo: "Tu sesión e insignias",
+      texto: "Inicia sesión para votar en los stands y desbloquear insignias dentro de tu perfil."
+    },
+    {
+      selector: ".header-actions .btn-config",
+      titulo: "Engranaje de configuración",
+      texto: "Personaliza la web: cambia la posición del índice (arriba, izquierda, derecha o abajo), activa alto contraste, lectura cómoda o repite este tour."
+    }
+  ];
+
+  window.iniciarTourGuiado = function (indiceInicial) {
+    document.querySelectorAll(".tour-ring, .tour-popover").forEach(function (el) { el.remove(); });
+
+    var idx = Math.max(0, Math.min(PASOS_TOUR.length - 1, indiceInicial || 0));
+    var ring = nodo("div", "tour-ring");
+    var pop = nodo("div", "tour-popover");
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Tour guiado");
+
+    var cab = nodo("div", "tour-cab");
+    var badge = nodo("span", "tour-paso-badge");
+    cab.appendChild(badge);
+
+    var cuerpo = nodo("div", "tour-cuerpo");
+    var h3 = nodo("h3");
+    var p = nodo("p");
+    var prog = nodo("div", "tour-progreso");
+    var puntos = [];
+    PASOS_TOUR.forEach(function () {
+      var pt = nodo("span", "tour-punto");
+      puntos.push(pt);
+      prog.appendChild(pt);
+    });
+    cuerpo.appendChild(h3);
+    cuerpo.appendChild(p);
+    cuerpo.appendChild(prog);
+
+    var pie = nodo("div", "tour-pie");
+    var saltar = nodo("button", "tour-btn saltar", "Saltar");
+    var nav = nodo("div", "tour-nav");
+    var ant = nodo("button", "tour-btn", "Anterior");
+    var sig = nodo("button", "tour-btn primario", "Siguiente");
+    saltar.type = ant.type = sig.type = "button";
+    nav.appendChild(ant);
+    nav.appendChild(sig);
+    pie.appendChild(saltar);
+    pie.appendChild(nav);
+
+    pop.appendChild(cab);
+    pop.appendChild(cuerpo);
+    pop.appendChild(pie);
+
+    function encontrarObjetivo(sel) {
+      var lista = document.querySelectorAll(sel);
+      for (var i = 0; i < lista.length; i++) {
+        var r = lista[i].getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return lista[i];
+      }
+      return null;
+    }
+
+    function posicionar() {
+      var paso = PASOS_TOUR[idx];
+      var target = encontrarObjetivo(paso.selector);
+      if (!target) {
+        ring.style.display = "none";
+        pop.style.left = Math.max(12, (window.innerWidth - pop.offsetWidth) / 2) + "px";
+        pop.style.top = Math.max(12, (window.innerHeight - pop.offsetHeight) / 2) + "px";
+        return;
+      }
+
+      var r = target.getBoundingClientRect();
+      var pad = 6;
+      ring.style.display = "block";
+      ring.style.left = Math.max(4, r.left - pad) + "px";
+      ring.style.top = Math.max(4, r.top - pad) + "px";
+      ring.style.width = (r.width + pad * 2) + "px";
+      ring.style.height = (r.height + pad * 2) + "px";
+
+      var pw = pop.offsetWidth || 350;
+      var ph = pop.offsetHeight || 220;
+      var gap = 14;
+      var left, top;
+
+      // Preferir colocar al lado (derecha o izquierda) si cabe, si no abajo o arriba
+      if (r.right + gap + pw <= window.innerWidth - 12) {
+        left = r.right + gap;
+        top = Math.min(Math.max(12, r.top), window.innerHeight - ph - 12);
+      } else if (r.left - gap - pw >= 12) {
+        left = r.left - gap - pw;
+        top = Math.min(Math.max(12, r.top), window.innerHeight - ph - 12);
+      } else if (r.bottom + gap + ph <= window.innerHeight - 12) {
+        left = Math.min(Math.max(12, r.left), window.innerWidth - pw - 12);
+        top = r.bottom + gap;
+      } else {
+        left = Math.min(Math.max(12, r.left), window.innerWidth - pw - 12);
+        top = Math.max(12, r.top - gap - ph);
+      }
+
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(top) + "px";
+    }
+
+    function pintarPaso() {
+      var paso = PASOS_TOUR[idx];
+      badge.textContent = "Tour guiado · " + (idx + 1) + " / " + PASOS_TOUR.length;
+      h3.textContent = paso.titulo;
+      p.textContent = paso.texto;
+      puntos.forEach(function (pt, i) { pt.classList.toggle("activo", i <= idx); });
+      ant.hidden = idx === 0;
+      sig.textContent = idx === PASOS_TOUR.length - 1 ? "Finalizar" : "Siguiente →";
+
+      var target = encontrarObjetivo(paso.selector);
+      if (target) {
+        var rect = target.getBoundingClientRect();
+        if (rect.top < 70 || rect.bottom > window.innerHeight - 70) {
+          target.scrollIntoView({ behavior: configActual.reduceMotion ? "auto" : "smooth", block: "center" });
+          setTimeout(posicionar, 280);
+        } else {
+          posicionar();
+        }
+      } else {
+        posicionar();
+      }
+    }
+
+    function terminar() {
+      try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
+      window.removeEventListener("resize", posicionar);
+      window.removeEventListener("scroll", posicionar);
+      document.removeEventListener("keydown", onEsc);
+      ring.remove();
+      pop.remove();
+    }
+
+    function onEsc(e) { if (e.key === "Escape") terminar(); }
+
+    saltar.addEventListener("click", terminar);
+    ant.addEventListener("click", function () { if (idx > 0) { idx--; pintarPaso(); } });
+    sig.addEventListener("click", function () {
+      if (idx < PASOS_TOUR.length - 1) { idx++; pintarPaso(); }
+      else terminar();
+    });
+    window.addEventListener("resize", posicionar);
+    window.addEventListener("scroll", posicionar, { passive: true });
+    document.addEventListener("keydown", onEsc);
+
+    document.body.appendChild(ring);
+    document.body.appendChild(pop);
+    pintarPaso();
+  };
+
+  try {
+    var paramsTour = new URLSearchParams(location.search);
+    if (paramsTour.get("tour") === "1" || !localStorage.getItem(TOUR_KEY)) {
+      setTimeout(function () { window.iniciarTourGuiado(0); }, 600);
+    }
+  } catch (e) {}
 })();
