@@ -8,32 +8,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/comun.css?v=headerfix1">
-  <link rel="stylesheet" href="css/registro-visitante.css?v=elegante2">
+  <link rel="stylesheet" href="css/registro-visitante.css?v=elegante3">
   <style>
     body {
-      isolation: isolate;
       background: linear-gradient(180deg, #070a2e 0%, #0e1450 60%, #0a0f3c 100%) fixed;
       color: #fff;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
     #bg2d-elegante {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
       pointer-events: none;
       display: block;
     }
-    .navbar-header, main, .pie {
+    main {
+      flex: 1;
+    }
+    main, .pie {
       position: relative;
       z-index: 1;
     }
   </style>
 </head>
 <body>
-<canvas id="bg2d-elegante" aria-hidden="true"></canvas>
+<canvas id="bg2d-elegante" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
 
       <header class="navbar-header">
     <div class="header-container">
