@@ -1,9 +1,46 @@
 /* Estilos de la página: Registro de empresa */
+body {
+  background: linear-gradient(180deg, #060924 0%, #0b1240 60%, #0d1650 100%) fixed;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#bg2d-tech {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+main {
+  flex: 1;
+}
+
+main, .pie {
+  position: relative;
+  z-index: 1;
+}
+
 .duo { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; padding-top: 60px; align-items: start; }
-aside { padding: 40px 34px; border-radius: 28px; }
+aside {
+  padding: 40px 34px;
+  border-radius: 28px;
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
 aside p { margin: 14px 0 20px; font-size: 1.05rem; }
 aside ul { list-style: none; }
-aside li { padding: 9px 0; font-weight: 600; border-top: 1px solid rgba(128, 128, 160, 0.4); }
-.formulario { padding: 36px 32px; border-radius: 28px; background: #fff; box-shadow: 0 20px 50px rgba(42, 58, 156, 0.15); }
+aside li { padding: 9px 0; font-weight: 600; border-top: 1px solid rgba(16, 21, 61, 0.2); }
+.formulario {
+  padding: 36px 32px;
+  border-radius: 28px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
 @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
-aside { background: var(--yellow); color: var(--navy); }
