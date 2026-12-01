@@ -613,6 +613,12 @@
     btnTour.style.borderStyle = "solid";
     btnTour.addEventListener("click", function () {
       cerrarPanelesConfig();
+      var pag = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+      if (pag !== "index.html") {
+        try { sessionStorage.removeItem(TOUR_KEY); } catch (e) {}
+        window.location.href = "index.html";
+        return;
+      }
       if (window.iniciarTourGuiado) window.iniciarTourGuiado(0);
     });
     panel.appendChild(btnTour);

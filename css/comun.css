@@ -1233,13 +1233,13 @@ html[data-comfortable-reading="true"] label {
 }
 
 /* Resaltar todos los enlaces dentro de los apartados (no en el índice) */
-html[data-highlight-links="true"] main a:not(.btn):not(.btn-login) {
+html[data-highlight-links="true"] main a:not(.btn):not(.btn-login):not(.foto-link):not(.podio-btn) {
   text-decoration: underline !important;
   text-underline-offset: 3px;
   text-decoration-thickness: 2px;
 }
 
-html[data-highlight-links="true"] main a:not(.btn):not(.btn-login):hover {
+html[data-highlight-links="true"] main a:not(.btn):not(.btn-login):not(.foto-link):not(.podio-btn):hover {
   background: rgba(255, 230, 0, 0.35);
   border-radius: 4px;
 }
@@ -1557,8 +1557,13 @@ html[data-reduce-motion="true"] .revelar {
     right: 12px !important;
     bottom: auto !important;
     width: auto !important;
-    max-height: 78vh;
+    max-height: calc(100vh - 96px);
     overflow-y: auto;
+  }
+
+  html[data-nav-pos="bottom"] .config-panel {
+    top: auto !important;
+    bottom: 78px !important;
   }
 
   .tour-popover {
