@@ -161,7 +161,6 @@
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/fondo-stands.js"></script>
-<script src="js/stands-demo.js"></script>
 <!-- Mapa 3D: js/mapa-stands.js compilado con Three.js en un solo archivo (funciona también sin servidor de módulos) -->
 <script src="js/mapa-stands.min.js?v=3" defer></script>
 <script>
@@ -188,15 +187,13 @@
     document.dispatchEvent(new CustomEvent("stands:estado", { detail: window.estadoStands }));
   }
   window.slugSector = slug;
-  // Abierta con doble clic (file://) no hay servidor: se usan stands de ejemplo
-  var demo = location.protocol === "file:" && Array.isArray(window.STANDS_DEMO);
   window.votarStand = function (id) {
-    var peticion = demo ? Promise.resolve({ ok: true }) : api("votar", { id_empresa: id });
+    var peticion = api("votar", { id_empresa: id });
     return peticion.then(function (r) {
       if (r.ok) {
         voto = id;
         datos.forEach(function (d) { if (Number(d.id_empresa) === id && d.votos != null) d.votos = Number(d.votos) + 1; });
-        aviso.textContent = demo ? "¡Gracias por votar! (modo demostración: el voto no se guarda)" : "¡Gracias por votar!"; pintar(); }
+        aviso.textContent = "¡Gracias por votar!"; pintar(); }
       else { aviso.textContent = r.error; }
       return r;
     });
@@ -210,7 +207,7 @@
   }
   function pintar() {
     rejilla.textContent = "";
-    if (!datos.length) { rejilla.appendChild(nodo("p", "nota", "Todavía no hay empresas registradas.")); avisarMapa(); return; }
+    if (!datos.length) { rejilla.appendChild(nodo("p", "nota", "Todavía no hay stands registrados.")); avisarMapa(); return; }
     datos.forEach(function (d) {
       var a = nodo("article", "stand");
       a.dataset.s = slug(d.sector);
@@ -268,12 +265,8 @@
     botones.forEach(function (x) { x.classList.toggle("on", x.dataset.f === filtro); });
   }
 
-  var carga = demo
-    ? Promise.resolve([{ ok: true, stands: window.STANDS_DEMO }, { ok: true, logueado: true, tipo: "visitante", voto: null }])
-    : Promise.all([api("stands"), sesion]);
-  carga.then(function (res) {
+  Promise.all([api("stands"), sesion]).then(function (res) {
     var s = res[0], me = res[1];
-    if (demo) aviso.textContent = "Modo demostración: estás viendo stands de ejemplo porque la página se ha abierto sin servidor. Los votos no se guardan.";
     if (!s.ok) {
       rejilla.textContent = ""; rejilla.appendChild(nodo("p", "nota", s.error));
       document.dispatchEvent(new CustomEvent("stands:error", { detail: s.error }));

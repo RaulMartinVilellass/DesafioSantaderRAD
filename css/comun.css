@@ -643,3 +643,372 @@ header {
   text-wrap: pretty;
   line-height: 1.45;
 }
+
+/* ---------- Botón de configuración (engranaje) y panel ---------- */
+.config-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-config {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.25s ease;
+}
+
+.btn-config svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.btn-config:hover,
+.btn-config[aria-expanded="true"] {
+  background: rgba(255, 230, 0, 0.18);
+  border-color: #ffe600;
+  color: #ffe600;
+}
+
+.btn-config:hover svg,
+.btn-config[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+.config-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 290px;
+  background: #ffffff;
+  color: #10153d;
+  border: 1px solid rgba(16, 21, 61, 0.14);
+  border-top: 3px solid #ffe600;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(16, 21, 61, 0.28);
+  padding: 16px;
+  z-index: 1600;
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+
+.config-panel[hidden] {
+  display: none;
+}
+
+.config-panel-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(16, 21, 61, 0.1);
+}
+
+.config-panel-cab h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #10153d;
+  margin: 0;
+}
+
+.config-cerrar {
+  border: 0;
+  background: transparent;
+  color: #4b5180;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.config-cerrar:hover {
+  background: #f1f3ff;
+  color: #10153d;
+}
+
+.config-grupo {
+  display: grid;
+  gap: 8px;
+}
+
+.config-etiqueta {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #4b5180;
+}
+
+.config-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.config-btn {
+  border: 1px solid rgba(16, 21, 61, 0.16);
+  background: #f6f7ff;
+  color: #10153d;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.config-btn:hover {
+  background: #e8ecff;
+  border-color: #2a3a9c;
+}
+
+.config-btn.activo {
+  background: #10153d;
+  color: #ffe600;
+  border-color: #10153d;
+}
+
+.config-opciones {
+  display: grid;
+  gap: 8px;
+}
+
+.config-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.config-fila span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #10153d;
+}
+
+.config-segmento {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.config-segmento .config-btn {
+  padding: 5px 9px;
+  font-size: 0.8rem;
+}
+
+.config-toggle {
+  min-width: 92px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.config-reset {
+  width: 100%;
+  background: transparent;
+  border-style: dashed;
+  color: #4b5180;
+  font-size: 0.82rem;
+  padding: 7px 10px;
+}
+
+.config-reset:hover {
+  color: #10153d;
+  background: #f1f3ff;
+}
+
+/* ---------- Posiciones del índice (.navbar-header) ---------- */
+@media (min-width: 961px) {
+  html[data-nav-pos="left"] body {
+    padding-left: 250px;
+  }
+
+  html[data-nav-pos="right"] body {
+    padding-right: 250px;
+  }
+
+  html[data-nav-pos="left"] .navbar-header,
+  html[data-nav-pos="right"] .navbar-header {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    width: 250px !important;
+    height: 100vh;
+    z-index: 1200;
+  }
+
+  html[data-nav-pos="left"] .navbar-header {
+    left: 0;
+    right: auto;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  html[data-nav-pos="right"] .navbar-header {
+    right: 0;
+    left: auto;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  html[data-nav-pos="left"] .navbar-header .header-container,
+  html[data-nav-pos="right"] .navbar-header .header-container {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    height: 100%;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .brand-link,
+  html[data-nav-pos="right"] .navbar-header .brand-link {
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: normal;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .nav-menu,
+  html[data-nav-pos="right"] .navbar-header .nav-menu {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .nav-link,
+  html[data-nav-pos="right"] .navbar-header .nav-link {
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .nav-link:hover,
+  html[data-nav-pos="right"] .navbar-header .nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  html[data-nav-pos="left"] .navbar-header .dropdown-menu {
+    top: 0;
+    left: 100%;
+    right: auto;
+    transform: translate(10px, 0);
+  }
+
+  html[data-nav-pos="left"] .navbar-header .nav-item.dropdown:hover .dropdown-menu,
+  html[data-nav-pos="left"] .navbar-header .nav-item.dropdown:focus-within .dropdown-menu {
+    transform: translate(4px, 0);
+  }
+
+  html[data-nav-pos="right"] .navbar-header .dropdown-menu {
+    top: 0;
+    left: auto;
+    right: 100%;
+    transform: translate(-10px, 0);
+  }
+
+  html[data-nav-pos="right"] .navbar-header .nav-item.dropdown:hover .dropdown-menu,
+  html[data-nav-pos="right"] .navbar-header .nav-item.dropdown:focus-within .dropdown-menu {
+    transform: translate(-4px, 0);
+  }
+
+  html[data-nav-pos="left"] .navbar-header .header-actions,
+  html[data-nav-pos="right"] .navbar-header .header-actions {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .config-panel {
+    top: auto;
+    bottom: 0;
+    left: calc(100% + 12px);
+    right: auto;
+  }
+
+  html[data-nav-pos="right"] .navbar-header .config-panel {
+    top: auto;
+    bottom: 0;
+    right: calc(100% + 12px);
+    left: auto;
+  }
+
+  html[data-nav-pos="left"] .navbar-header .usuario-lista,
+  html[data-nav-pos="right"] .navbar-header .usuario-lista {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+}
+
+html[data-nav-pos="bottom"] body {
+  padding-bottom: 80px;
+}
+
+html[data-nav-pos="bottom"] .navbar-header {
+  position: fixed !important;
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html[data-nav-pos="bottom"] .navbar-header .dropdown-menu {
+  top: auto;
+  bottom: 100%;
+  transform: translate(-50%, -12px);
+  border-top: 1px solid rgba(16, 21, 61, 0.12);
+  border-bottom: 2px solid #ffe600;
+}
+
+html[data-nav-pos="bottom"] .navbar-header .nav-item.dropdown:hover .dropdown-menu,
+html[data-nav-pos="bottom"] .navbar-header .nav-item.dropdown:focus-within .dropdown-menu {
+  transform: translate(-50%, 0);
+}
+
+html[data-nav-pos="bottom"] .navbar-header .config-panel {
+  top: auto;
+  bottom: calc(100% + 10px);
+  right: 0;
+}
+
+html[data-nav-pos="bottom"] .navbar-header .usuario-lista {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* ---------- Configuraciones adicionales (tema, texto, movimiento) ---------- */
+html[data-font-size="sm"] {
+  font-size: 14px;
+}
+
+html[data-font-size="lg"] {
+  font-size: 18px;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

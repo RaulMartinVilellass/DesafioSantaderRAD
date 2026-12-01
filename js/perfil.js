@@ -342,4 +342,211 @@
     yo = s;
     document.querySelectorAll(".enlace-login").forEach(construirMenu);
   });
+
+  /* ---------- Engranaje de configuración y posición del índice ---------- */
+  var CONFIG_KEY = "lsbm_config";
+  var CONFIG_DEF = { pos: "top", fontSize: "md", reduceMotion: false };
+
+  function leerConfig() {
+    try {
+      var raw = localStorage.getItem(CONFIG_KEY);
+      if (!raw) return Object.assign({}, CONFIG_DEF);
+      var parsed = JSON.parse(raw);
+      return Object.assign({}, CONFIG_DEF, parsed || {});
+    } catch (e) {
+      return Object.assign({}, CONFIG_DEF);
+    }
+  }
+
+  function guardarConfig(cfg) {
+    try { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  function aplicarConfig(cfg) {
+    var root = document.documentElement;
+    root.setAttribute("data-nav-pos", cfg.pos || "top");
+    root.setAttribute("data-font-size", cfg.fontSize || "md");
+    root.setAttribute("data-reduce-motion", cfg.reduceMotion ? "true" : "false");
+  }
+
+  var configActual = leerConfig();
+  aplicarConfig(configActual);
+
+  var panelesConfig = [];
+  function cerrarPanelesConfig() {
+    panelesConfig.forEach(function (p) {
+      p.panel.hidden = true;
+      p.boton.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function refrescarBotonesConfig() {
+    panelesConfig.forEach(function (p) { p.sincronizar(); });
+  }
+
+  function iconoEngranaje() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "12");
+    c.setAttribute("cy", "12");
+    c.setAttribute("r", "3");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z");
+    svg.appendChild(c);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function construirConfig(acciones) {
+    if (acciones.querySelector(".config-wrap")) return;
+
+    var wrap = nodo("div", "config-wrap");
+    var btn = nodo("button", "btn-config");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Configuración");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-haspopup", "true");
+    btn.title = "Configuración";
+    btn.appendChild(iconoEngranaje());
+
+    var panel = nodo("div", "config-panel");
+    panel.hidden = true;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Configuración de la web");
+
+    var cab = nodo("div", "config-panel-cab");
+    cab.appendChild(nodo("h3", "", "Configuración"));
+    var cerrar = nodo("button", "config-cerrar", "✕");
+    cerrar.type = "button";
+    cerrar.setAttribute("aria-label", "Cerrar configuración");
+    cerrar.addEventListener("click", cerrarPanelesConfig);
+    cab.appendChild(cerrar);
+    panel.appendChild(cab);
+
+    // Grupo 1: Posición del índice
+    var gPos = nodo("div", "config-grupo");
+    gPos.appendChild(nodo("span", "config-etiqueta", "Posición del índice"));
+    var gridPos = nodo("div", "config-pos-grid");
+    var posiciones = [
+      { id: "top", texto: "↑ Arriba" },
+      { id: "left", texto: "← Izquierda" },
+      { id: "right", texto: "→ Derecha" },
+      { id: "bottom", texto: "↓ Abajo" }
+    ];
+    var btnsPos = {};
+    posiciones.forEach(function (pos) {
+      var b = nodo("button", "config-btn", pos.texto);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        configActual.pos = pos.id;
+        aplicarConfig(configActual);
+        guardarConfig(configActual);
+        refrescarBotonesConfig();
+      });
+      btnsPos[pos.id] = b;
+      gridPos.appendChild(b);
+    });
+    gPos.appendChild(gridPos);
+    panel.appendChild(gPos);
+
+    // Grupo 2: Botones de configuraciones adicionales
+    var gOpc = nodo("div", "config-grupo");
+    gOpc.appendChild(nodo("span", "config-etiqueta", "Opciones de vista"));
+    var listaOpc = nodo("div", "config-opciones");
+
+    // Tamaño de texto
+    var filaTexto = nodo("div", "config-fila");
+    filaTexto.appendChild(nodo("span", "", "Texto"));
+    var segTexto = nodo("div", "config-segmento");
+    var btnsTexto = {};
+    [
+      { id: "sm", texto: "A-" },
+      { id: "md", texto: "Normal" },
+      { id: "lg", texto: "A+" }
+    ].forEach(function (t) {
+      var bt = nodo("button", "config-btn", t.texto);
+      bt.type = "button";
+      bt.addEventListener("click", function () {
+        configActual.fontSize = t.id;
+        aplicarConfig(configActual);
+        guardarConfig(configActual);
+        refrescarBotonesConfig();
+      });
+      btnsTexto[t.id] = bt;
+      segTexto.appendChild(bt);
+    });
+    filaTexto.appendChild(segTexto);
+    listaOpc.appendChild(filaTexto);
+
+    // Reducir animaciones
+    var filaAnim = nodo("div", "config-fila");
+    filaAnim.appendChild(nodo("span", "", "Animaciones"));
+    var btnAnim = nodo("button", "config-btn config-toggle");
+    btnAnim.type = "button";
+    btnAnim.addEventListener("click", function () {
+      configActual.reduceMotion = !configActual.reduceMotion;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    filaAnim.appendChild(btnAnim);
+    listaOpc.appendChild(filaAnim);
+
+    gOpc.appendChild(listaOpc);
+    panel.appendChild(gOpc);
+
+    // Restablecer
+    var btnReset = nodo("button", "config-btn config-reset", "Restablecer configuración");
+    btnReset.type = "button";
+    btnReset.addEventListener("click", function () {
+      configActual = Object.assign({}, CONFIG_DEF);
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    panel.appendChild(btnReset);
+
+    function sincronizar() {
+      Object.keys(btnsPos).forEach(function (k) {
+        btnsPos[k].classList.toggle("activo", configActual.pos === k);
+      });
+
+      Object.keys(btnsTexto).forEach(function (k) {
+        btnsTexto[k].classList.toggle("activo", configActual.fontSize === k);
+      });
+
+      btnAnim.textContent = configActual.reduceMotion ? "Reducidas" : "Normales";
+      btnAnim.classList.toggle("activo", configActual.reduceMotion);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var abrir = panel.hidden;
+      cerrarListas();
+      cerrarPanelesConfig();
+      panel.hidden = !abrir;
+      btn.setAttribute("aria-expanded", String(abrir));
+    });
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+
+    wrap.appendChild(btn);
+    wrap.appendChild(panel);
+    acciones.appendChild(wrap);
+    panelesConfig.push({ boton: btn, panel: panel, sincronizar: sincronizar });
+    sincronizar();
+  }
+
+  document.querySelectorAll(".header-actions").forEach(construirConfig);
+  document.addEventListener("click", cerrarPanelesConfig);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cerrarPanelesConfig();
+  });
 })();
