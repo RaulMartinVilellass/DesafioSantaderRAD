@@ -49,6 +49,18 @@
   margin-bottom: 6px;
 }
 .equipo-intro p { color: rgba(255,255,255,0.75); }
+.equipo-centro {
+  max-width: 900px;
+  text-align: center;
+  color: #f5c842;
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin: 0 0 24px;
+}
+.equipo-grid + .equipo-centro {
+  margin-top: 48px;
+}
 .equipo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
