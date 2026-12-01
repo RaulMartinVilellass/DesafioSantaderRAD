@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/comun.css?v=headerfix1">
-  <link rel="stylesheet" href="css/ranking.css">
+  <link rel="stylesheet" href="css/comun.css?v=headerfix2">
+  <link rel="stylesheet" href="css/ranking.css?v=2">
 </head>
 <body>
 
@@ -151,10 +151,22 @@
   var podio = document.getElementById("podio");
   var MEDALLAS = ["🥇", "🥈", "🥉"];
 
-  function fila(a, b, c, pct) {
+  function fila(a, b, c, pct, emp) {
     var tr = document.createElement("tr");
     var td1 = document.createElement("td"); td1.textContent = a; tr.appendChild(td1);
-    var td2 = document.createElement("td"); td2.textContent = b; tr.appendChild(td2);
+    var td2 = document.createElement("td");
+    if (emp && window.avatarLSBM) {
+      var wrapEmp = document.createElement("div");
+      wrapEmp.className = "rank-empresa-celda";
+      wrapEmp.appendChild(window.avatarLSBM(emp.nombre_empresa, emp.imagen, emp.color_avatar, "sm"));
+      var nom = document.createElement("span");
+      nom.textContent = b;
+      wrapEmp.appendChild(nom);
+      td2.appendChild(wrapEmp);
+    } else {
+      td2.textContent = b;
+    }
+    tr.appendChild(td2);
     var td3 = document.createElement("td");
     td3.textContent = c;
     if (pct !== undefined) {
@@ -176,10 +188,34 @@
     top.forEach(function (e, i) {
       var card = document.createElement("article");
       card.className = "podio-card puesto-" + (i + 1);
-      var m = document.createElement("span"); m.className = "podio-medalla"; m.textContent = MEDALLAS[i] || (i + 1);
-      var n = document.createElement("h2"); n.className = "podio-nombre"; n.textContent = e.nombre_empresa;
-      var v = document.createElement("span"); v.className = "podio-votos"; v.textContent = e.total_votos + " votos";
-      card.appendChild(m); card.appendChild(n); card.appendChild(v);
+
+      var avWrap = document.createElement("div");
+      avWrap.className = "podio-avatar";
+      if (window.avatarLSBM) {
+        avWrap.appendChild(window.avatarLSBM(e.nombre_empresa, e.imagen, e.color_avatar, "lg"));
+      }
+      var m = document.createElement("span");
+      m.className = "podio-medalla";
+      m.textContent = MEDALLAS[i] || (i + 1);
+      avWrap.appendChild(m);
+
+      var n = document.createElement("h2");
+      n.className = "podio-nombre";
+      n.textContent = e.nombre_empresa;
+
+      var v = document.createElement("span");
+      v.className = "podio-votos";
+      v.textContent = (i + 1) + ".º · " + e.total_votos + (e.total_votos === 1 ? " voto" : " votos");
+
+      var btn = document.createElement("a");
+      btn.className = "podio-btn";
+      btn.href = "stands.html";
+      btn.textContent = "Ver stand";
+
+      card.appendChild(avWrap);
+      card.appendChild(n);
+      card.appendChild(v);
+      card.appendChild(btn);
       podio.appendChild(card);
     });
     if (window.activarReveladoScroll) window.activarReveladoScroll();
@@ -195,7 +231,7 @@
       r.ranking.forEach(function (e, i) {
         var votos = Number(e.total_votos) || 0;
         var pct = Math.round((votos / maxVotos) * 100);
-        tbody.appendChild(fila(i + 1, e.nombre_empresa, votos, pct));
+        tbody.appendChild(fila(i + 1, e.nombre_empresa, votos, pct, e));
       });
     });
   }

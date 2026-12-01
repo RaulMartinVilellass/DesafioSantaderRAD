@@ -1100,8 +1100,8 @@ html[data-comfortable-reading="true"] label {
   line-height: 1.85;
 }
 
-/* Resaltar todos los enlaces */
-html[data-highlight-links="true"] a:not(.btn):not(.btn-login) {
+/* Resaltar todos los enlaces dentro de los apartados (no en el índice) */
+html[data-highlight-links="true"] main a:not(.btn):not(.btn-login) {
   text-decoration: underline !important;
   text-underline-offset: 3px;
   text-decoration-thickness: 2px;
