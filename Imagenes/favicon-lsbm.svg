@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="lsStar" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffe600"/>
+      <stop offset="55%" stop-color="#ffd000"/>
+      <stop offset="100%" stop-color="#f2a900"/>
+    </linearGradient>
+    <filter id="glow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#f5b800" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <polygon
+    filter="url(#glow)"
+    fill="url(#lsStar)"
+    stroke="#e6a200"
+    stroke-width="1"
+    stroke-linejoin="round"
+    points="34,5 40,22 58,23 43,34 50,51 33,40 13,58 23,35 7,21 27,22"
+  />
+</svg>

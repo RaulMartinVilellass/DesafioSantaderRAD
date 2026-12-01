@@ -347,6 +347,16 @@
     document.querySelectorAll(".enlace-login").forEach(construirMenu);
   });
 
+  /* ---------- Favicon de la estrella La Salle ---------- */
+  (function ponerFavicon() {
+    if (document.querySelector('link[rel~="icon"]')) return;
+    var link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    link.href = "Imagenes/favicon-lsbm.svg";
+    document.head.appendChild(link);
+  })();
+
   /* ---------- Engranaje de configuración y posición del índice ---------- */
   var CONFIG_KEY = "lsbm_config";
   var CONFIG_DEF = {
@@ -482,6 +492,7 @@
     posiciones.forEach(function (pos) {
       var b = nodo("button", "config-btn", pos.texto);
       b.type = "button";
+      b.setAttribute("data-pos", pos.id);
       b.addEventListener("click", function () {
         configActual.pos = pos.id;
         aplicarConfig(configActual);
@@ -653,12 +664,86 @@
 
     wrap.appendChild(btn);
     wrap.appendChild(panel);
-    acciones.appendChild(wrap);
+    var grupo = acciones.querySelector(".acciones-utiles");
+    if (!grupo) {
+      grupo = nodo("div", "acciones-utiles");
+      acciones.appendChild(grupo);
+    }
+    grupo.appendChild(wrap);
     panelesConfig.push({ boton: btn, panel: panel, sincronizar: sincronizar });
     sincronizar();
   }
 
   document.querySelectorAll(".header-actions").forEach(construirConfig);
+
+  /* ---------- Botón de tres barras (hamburguesa) en responsive ---------- */
+  (function crearMenuMovil() {
+    var header = document.querySelector(".navbar-header");
+    var acciones = header && header.querySelector(".header-actions");
+    if (!header || !acciones || acciones.querySelector(".btn-hamburguesa")) return;
+
+    var btn = nodo("button", "btn-hamburguesa");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Abrir menú de navegación");
+    btn.setAttribute("aria-expanded", "false");
+    btn.title = "Menú";
+
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.4");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("aria-hidden", "true");
+    [6, 12, 18].forEach(function (y) {
+      var l = document.createElementNS(ns, "line");
+      l.setAttribute("x1", "4"); l.setAttribute("y1", String(y));
+      l.setAttribute("x2", "20"); l.setAttribute("y2", String(y));
+      svg.appendChild(l);
+    });
+    btn.appendChild(svg);
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      cerrarPanelesConfig();
+      cerrarListas();
+      var abierto = header.classList.toggle("menu-abierto");
+      btn.setAttribute("aria-expanded", String(abierto));
+    });
+
+    // En móvil, tocar la flecha o enlace de un desplegable abre sus subapartados
+    header.querySelectorAll(".nav-item.dropdown > .nav-link").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        if (window.innerWidth > 960) return;
+        var item = link.closest(".nav-item.dropdown");
+        if (!item) return;
+        if (!item.classList.contains("abierto")) {
+          e.preventDefault();
+          header.querySelectorAll(".nav-item.dropdown.abierto").forEach(function (otro) {
+            if (otro !== item) otro.classList.remove("abierto");
+          });
+          item.classList.add("abierto");
+        }
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!header.contains(e.target)) {
+        header.classList.remove("menu-abierto");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        header.classList.remove("menu-abierto");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    var destino = acciones.querySelector(".acciones-utiles") || acciones;
+    destino.appendChild(btn);
+  })();
   document.addEventListener("click", cerrarPanelesConfig);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") cerrarPanelesConfig();
@@ -1068,13 +1153,19 @@
       ring.style.width = (r.width + pad * 2) + "px";
       ring.style.height = (r.height + pad * 2) + "px";
 
-      var pw = pop.offsetWidth || 350;
+      var pw = Math.min(pop.offsetWidth || 350, window.innerWidth - 24);
       var ph = pop.offsetHeight || 220;
       var gap = 14;
       var left, top;
 
-      // Preferir colocar al lado (derecha o izquierda) si cabe, si no abajo o arriba
-      if (r.right + gap + pw <= window.innerWidth - 12) {
+      if (window.innerWidth <= 640) {
+        left = 12;
+        if (r.top + r.height / 2 > window.innerHeight / 2) {
+          top = 14;
+        } else {
+          top = Math.max(14, window.innerHeight - ph - 14);
+        }
+      } else if (r.right + gap + pw <= window.innerWidth - 12) {
         left = r.right + gap;
         top = Math.min(Math.max(12, r.top), window.innerHeight - ph - 12);
       } else if (r.left - gap - pw >= 12) {
@@ -1116,7 +1207,6 @@
     }
 
     function terminar() {
-      try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
       window.removeEventListener("resize", posicionar);
       window.removeEventListener("scroll", posicionar);
       document.removeEventListener("keydown", onEsc);
@@ -1142,8 +1232,9 @@
   };
 
   try {
-    var paramsTour = new URLSearchParams(location.search);
-    if (paramsTour.get("tour") === "1" || !localStorage.getItem(TOUR_KEY)) {
+    var pagTour = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (pagTour === "index.html" && !sessionStorage.getItem(TOUR_KEY)) {
+      sessionStorage.setItem(TOUR_KEY, "1");
       setTimeout(function () { window.iniciarTourGuiado(0); }, 600);
     }
   } catch (e) {}
