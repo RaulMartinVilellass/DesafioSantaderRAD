@@ -249,6 +249,10 @@
 
     var form = nodo("form", "formulario"), zonaImg = nodo("div"), x, campos = {};
     form.noValidate = false;
+
+    // Insignias de actividad en la feria
+    var cajaIns = renderizarInsignias();
+    if (cajaIns) v.cuerpo.appendChild(cajaIns);
     zonaImg.appendChild(nodo("span", "etq", "Icono"));
     form.appendChild(zonaImg);
     var zonaSel = nodo("div");
@@ -345,7 +349,15 @@
 
   /* ---------- Engranaje de configuración y posición del índice ---------- */
   var CONFIG_KEY = "lsbm_config";
-  var CONFIG_DEF = { pos: "top", fontSize: "md", reduceMotion: false };
+  var CONFIG_DEF = {
+    pos: "top",
+    fontSize: "md",
+    reduceMotion: false,
+    highContrast: false,
+    comfortableReading: false,
+    compactNav: false,
+    highlightLinks: true
+  };
 
   function leerConfig() {
     try {
@@ -362,11 +374,36 @@
     try { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
+  var origRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+  var rafPausados = [];
+  var NOMBRES_FONDO = { frame: 1, dibujar: 1, animate: 1 };
+
+  if (origRAF) {
+    window.requestAnimationFrame = function (cb) {
+      if (configActual && configActual.reduceMotion && cb && NOMBRES_FONDO[cb.name]) {
+        if (rafPausados.indexOf(cb) < 0) rafPausados.push(cb);
+        return 0;
+      }
+      return origRAF(cb);
+    };
+  }
+
+  function reanudarFondos() {
+    if (!origRAF || !rafPausados.length) return;
+    var lista = rafPausados.splice(0, rafPausados.length);
+    lista.forEach(function (cb) { origRAF(cb); });
+  }
+
   function aplicarConfig(cfg) {
     var root = document.documentElement;
     root.setAttribute("data-nav-pos", cfg.pos || "top");
     root.setAttribute("data-font-size", cfg.fontSize || "md");
     root.setAttribute("data-reduce-motion", cfg.reduceMotion ? "true" : "false");
+    root.setAttribute("data-high-contrast", cfg.highContrast ? "true" : "false");
+    root.setAttribute("data-comfortable-reading", cfg.comfortableReading ? "true" : "false");
+    root.setAttribute("data-compact-nav", cfg.compactNav ? "true" : "false");
+    root.setAttribute("data-highlight-links", cfg.highlightLinks ? "true" : "false");
+    if (!cfg.reduceMotion) reanudarFondos();
   }
 
   var configActual = leerConfig();
@@ -486,7 +523,7 @@
     filaTexto.appendChild(segTexto);
     listaOpc.appendChild(filaTexto);
 
-    // Reducir animaciones
+    // Reducir animaciones (incluye fondos)
     var filaAnim = nodo("div", "config-fila");
     filaAnim.appendChild(nodo("span", "", "Animaciones"));
     var btnAnim = nodo("button", "config-btn config-toggle");
@@ -499,6 +536,62 @@
     });
     filaAnim.appendChild(btnAnim);
     listaOpc.appendChild(filaAnim);
+
+    // Alto contraste
+    var filaContraste = nodo("div", "config-fila");
+    filaContraste.appendChild(nodo("span", "", "Alto contraste"));
+    var btnContraste = nodo("button", "config-btn config-toggle");
+    btnContraste.type = "button";
+    btnContraste.addEventListener("click", function () {
+      configActual.highContrast = !configActual.highContrast;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    filaContraste.appendChild(btnContraste);
+    listaOpc.appendChild(filaContraste);
+
+    // Lectura cómoda
+    var filaLectura = nodo("div", "config-fila");
+    filaLectura.appendChild(nodo("span", "", "Lectura cómoda"));
+    var btnLectura = nodo("button", "config-btn config-toggle");
+    btnLectura.type = "button";
+    btnLectura.addEventListener("click", function () {
+      configActual.comfortableReading = !configActual.comfortableReading;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    filaLectura.appendChild(btnLectura);
+    listaOpc.appendChild(filaLectura);
+
+    // Índice compacto
+    var filaCompacto = nodo("div", "config-fila");
+    filaCompacto.appendChild(nodo("span", "", "Índice compacto"));
+    var btnCompacto = nodo("button", "config-btn config-toggle");
+    btnCompacto.type = "button";
+    btnCompacto.addEventListener("click", function () {
+      configActual.compactNav = !configActual.compactNav;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    filaCompacto.appendChild(btnCompacto);
+    listaOpc.appendChild(filaCompacto);
+
+    // Resaltar enlaces
+    var filaEnlaces = nodo("div", "config-fila");
+    filaEnlaces.appendChild(nodo("span", "", "Resaltar enlaces"));
+    var btnEnlaces = nodo("button", "config-btn config-toggle");
+    btnEnlaces.type = "button";
+    btnEnlaces.addEventListener("click", function () {
+      configActual.highlightLinks = !configActual.highlightLinks;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+    });
+    filaEnlaces.appendChild(btnEnlaces);
+    listaOpc.appendChild(filaEnlaces);
 
     gOpc.appendChild(listaOpc);
     panel.appendChild(gOpc);
@@ -525,6 +618,18 @@
 
       btnAnim.textContent = configActual.reduceMotion ? "Reducidas" : "Normales";
       btnAnim.classList.toggle("activo", configActual.reduceMotion);
+
+      btnContraste.textContent = configActual.highContrast ? "Activado" : "Normal";
+      btnContraste.classList.toggle("activo", configActual.highContrast);
+
+      btnLectura.textContent = configActual.comfortableReading ? "Activada" : "Normal";
+      btnLectura.classList.toggle("activo", configActual.comfortableReading);
+
+      btnCompacto.textContent = configActual.compactNav ? "Compacto" : "Normal";
+      btnCompacto.classList.toggle("activo", configActual.compactNav);
+
+      btnEnlaces.textContent = configActual.highlightLinks ? "Activado" : "Normal";
+      btnEnlaces.classList.toggle("activo", configActual.highlightLinks);
     }
 
     btn.addEventListener("click", function (e) {
@@ -549,4 +654,180 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") cerrarPanelesConfig();
   });
+
+  /* ---------- Botón flotante "Volver arriba" ---------- */
+  (function crearBotonSubir() {
+    if (document.querySelector(".btn-subir")) return;
+    var btn = nodo("button", "btn-subir");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Volver arriba");
+    btn.title = "Volver arriba";
+
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.5");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M12 19V5M5 12l7-7 7 7");
+    svg.appendChild(path);
+    btn.appendChild(svg);
+
+    function actualizarVisibilidad() {
+      btn.classList.toggle("visible", window.scrollY > 240);
+    }
+
+    btn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: configActual.reduceMotion ? "auto" : "smooth" });
+    });
+
+    window.addEventListener("scroll", actualizarVisibilidad, { passive: true });
+    document.body.appendChild(btn);
+    actualizarVisibilidad();
+  })();
+
+  /* ---------- Redes sociales de LSBM en el pie de página ---------- */
+  (function agregarRedesPie() {
+    var pies = document.querySelectorAll("footer.pie");
+    if (!pies.length) return;
+    var ns = "http://www.w3.org/2000/svg";
+
+    function iconoInstagram() {
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      var r = document.createElementNS(ns, "rect");
+      r.setAttribute("x", "2"); r.setAttribute("y", "2");
+      r.setAttribute("width", "20"); r.setAttribute("height", "20");
+      r.setAttribute("rx", "5"); r.setAttribute("ry", "5");
+      var c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", "12"); c.setAttribute("cy", "12"); c.setAttribute("r", "4");
+      var d = document.createElementNS(ns, "circle");
+      d.setAttribute("cx", "17.5"); d.setAttribute("cy", "6.5"); d.setAttribute("r", "1");
+      d.setAttribute("fill", "currentColor");
+      svg.appendChild(r);
+      svg.appendChild(c);
+      svg.appendChild(d);
+      return svg;
+    }
+
+    function iconoTikTok() {
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "currentColor");
+      svg.setAttribute("aria-hidden", "true");
+      var p = document.createElementNS(ns, "path");
+      p.setAttribute("d", "M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z");
+      svg.appendChild(p);
+      return svg;
+    }
+
+    var redes = [
+      { nombre: "Instagram @FeriaLSBM", url: "https://www.instagram.com/ferialsbm/", icono: iconoInstagram },
+      { nombre: "TikTok @FeriaLSBM", url: "https://www.tiktok.com/@ferialsbm", icono: iconoTikTok }
+    ];
+
+    pies.forEach(function (pie) {
+      if (pie.querySelector(".pie-redes")) return;
+      var cont = nodo("div", "pie-redes");
+      cont.setAttribute("aria-label", "Redes sociales de La Salle Business Match");
+      redes.forEach(function (red) {
+        var a = nodo("a", "pie-red");
+        a.href = red.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.appendChild(red.icono());
+        a.appendChild(nodo("span", "", red.nombre));
+        cont.appendChild(a);
+      });
+      var copy = pie.querySelector("p");
+      if (copy) pie.insertBefore(cont, copy);
+      else pie.appendChild(cont);
+    });
+  })();
+
+  /* ---------- Indicador de página activa ---------- */
+  (function marcarPaginaActiva() {
+    var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    document.querySelectorAll(".navbar-header .nav-link").forEach(function (a) {
+      var href = (a.getAttribute("href") || "").split("?")[0].split("#")[0].toLowerCase();
+      if (href && href === path) {
+        a.classList.add("activo-pagina");
+        a.setAttribute("aria-current", "page");
+      }
+    });
+  })();
+
+  /* ---------- Insignias de actividad ---------- */
+  var INSIGNIAS_KEY = "lsbm_badges";
+  var CATALOGO_INSIGNIAS = [
+    { id: "explorador", icono: "🧭", texto: "Explorador de stands" },
+    { id: "favorito", icono: "⭐", texto: "Stand guardado" },
+    { id: "primer_voto", icono: "🗳️", texto: "Primer voto" },
+    { id: "concursante", icono: "🎬", texto: "Visitante del concurso" }
+  ];
+
+  function leerInsignias() {
+    try { return JSON.parse(localStorage.getItem(INSIGNIAS_KEY) || "{}"); } catch (e) { return {}; }
+  }
+
+  window.desbloquearInsignia = function (id) {
+    var actual = leerInsignias();
+    if (actual[id]) return;
+    actual[id] = true;
+    try { localStorage.setItem(INSIGNIAS_KEY, JSON.stringify(actual)); } catch (e) {}
+  };
+
+  function renderizarInsignias() {
+    var actual = leerInsignias();
+    var caja = nodo("div", "insignias-caja");
+    caja.appendChild(nodo("span", "insignias-titulo", "Tus insignias de la feria"));
+    var lista = nodo("div", "insignias-lista");
+    CATALOGO_INSIGNIAS.forEach(function (ins) {
+      var desbloqueada = !!actual[ins.id];
+      var pill = nodo("span", "insignia-pill" + (desbloqueada ? "" : " bloqueada"), ins.icono + " " + ins.texto);
+      pill.title = desbloqueada ? "Insignia conseguida" : "Aún por desbloquear";
+      lista.appendChild(pill);
+    });
+    caja.appendChild(lista);
+    return caja;
+  }
+
+  var pagActual = (location.pathname.split("/").pop() || "").toLowerCase();
+  if (pagActual === "stands.html") window.desbloquearInsignia("explorador");
+  if (pagActual === "concurso.html") window.desbloquearInsignia("concursante");
+
+  /* ---------- Animación suave al hacer scroll ---------- */
+  window.activarReveladoScroll = function () {
+    var els = document.querySelectorAll(".tarjeta, .stand, .bloque-centro, .paso, .premio, .faq-item, .podio-card, .destacado-card, .agenda li");
+    if (!els.length) return;
+    if (!("IntersectionObserver" in window) || (configActual && configActual.reduceMotion)) {
+      els.forEach(function (el) { el.classList.add("visible"); });
+      return;
+    }
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (ent) {
+        if (ent.isIntersecting) {
+          ent.target.classList.add("visible");
+          obs.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    els.forEach(function (el) {
+      if (!el.classList.contains("visible")) {
+        el.classList.add("revelar");
+        obs.observe(el);
+      }
+    });
+  };
+  window.activarReveladoScroll();
 })();

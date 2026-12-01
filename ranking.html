@@ -127,7 +127,7 @@
 </div>
 
 <main>
-<section class="cabecera-pagina"><div class="wrap"><h1>Ranking</h1><p>Las empresas más votadas por los visitantes de la feria.</p></div></section><section class="seccion wrap"><table class="tabla"><thead><tr><th>Puesto</th><th>Empresa</th><th>Votos</th></tr></thead><tbody id="filas"><tr><td colspan="3">Cargando…</td></tr></tbody></table><p class="nota">Cada visitante registrado puede votar una vez desde la página de stands.</p></section>
+<section class="cabecera-pagina"><div class="wrap"><h1>Ranking</h1><p>Las empresas más votadas por los visitantes de la feria.</p></div></section><section class="seccion wrap"><div class="podio" id="podio" hidden></div><table class="tabla"><thead><tr><th>Puesto</th><th>Empresa</th><th>Votos</th></tr></thead><tbody id="filas"><tr><td colspan="3">Cargando…</td></tr></tbody></table><p class="nota">Cada visitante registrado puede votar una vez desde la página de stands.</p></section>
 </main>
 
 <footer class="pie">
@@ -148,17 +148,55 @@
 <script>
 (function () {
   var tbody = document.getElementById("filas");
-  function fila(a, b, c) {
+  var podio = document.getElementById("podio");
+  var MEDALLAS = ["🥇", "🥈", "🥉"];
+
+  function fila(a, b, c, pct) {
     var tr = document.createElement("tr");
-    [a, b, c].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    var td1 = document.createElement("td"); td1.textContent = a; tr.appendChild(td1);
+    var td2 = document.createElement("td"); td2.textContent = b; tr.appendChild(td2);
+    var td3 = document.createElement("td");
+    td3.textContent = c;
+    if (pct !== undefined) {
+      var wrap = document.createElement("div"); wrap.className = "barra-votos-wrap";
+      var bar = document.createElement("div"); bar.className = "barra-votos";
+      bar.style.width = pct + "%";
+      wrap.appendChild(bar);
+      td3.appendChild(wrap);
+    }
+    tr.appendChild(td3);
     return tr;
   }
+
+  function pintarPodio(lista) {
+    podio.textContent = "";
+    var top = lista.slice(0, 3);
+    if (!top.length) { podio.hidden = true; return; }
+    podio.hidden = false;
+    top.forEach(function (e, i) {
+      var card = document.createElement("article");
+      card.className = "podio-card puesto-" + (i + 1);
+      var m = document.createElement("span"); m.className = "podio-medalla"; m.textContent = MEDALLAS[i] || (i + 1);
+      var n = document.createElement("h2"); n.className = "podio-nombre"; n.textContent = e.nombre_empresa;
+      var v = document.createElement("span"); v.className = "podio-votos"; v.textContent = e.total_votos + " votos";
+      card.appendChild(m); card.appendChild(n); card.appendChild(v);
+      podio.appendChild(card);
+    });
+    if (window.activarReveladoScroll) window.activarReveladoScroll();
+  }
+
   function cargar() {
     api("ranking").then(function (r) {
       tbody.textContent = "";
-      if (!r.ok) { tbody.appendChild(fila("", r.error, "")); return; }
-      if (!r.ranking.length) { tbody.appendChild(fila("", "Todavía no hay empresas registradas.", "")); return; }
-      r.ranking.forEach(function (e, i) { tbody.appendChild(fila(i + 1, e.nombre_empresa, e.total_votos)); });
+      if (!r.ok) { podio.hidden = true; tbody.appendChild(fila("", r.error, "")); return; }
+      if (!r.ranking.length) { podio.hidden = true; tbody.appendChild(fila("", "Todavía no hay empresas registradas.", "")); return; }
+      pintarPodio(r.ranking);
+      var maxVotos = Math.max(1, Number(r.ranking[0].total_votos) || 1);
+      r.ranking.forEach(function (e, i) {
+        var votos = Number(e.total_votos) || 0;
+        var pct = Math.round((votos / maxVotos) * 100);
+        tbody.appendChild(fila(i + 1, e.nombre_empresa, votos, pct));
+      });
     });
   }
   cargar();

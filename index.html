@@ -225,6 +225,38 @@
     </div>
   </section>
 
+  <section class="destacado-sec" id="destacado-sec" hidden>
+    <div class="contenedor">
+      <h2 class="titulo-seccion">Empresa destacada</h2>
+      <p class="sub-seccion">La empresa que lidera el ranking de votos de la feria en este momento.</p>
+      <article class="destacado-card" id="destacado-card"></article>
+    </div>
+  </section>
+
+  <section class="faq-sec">
+    <div class="contenedor">
+      <h2 class="titulo-seccion">Preguntas frecuentes</h2>
+      <p class="sub-seccion">Dudas rápidas sobre cómo participar en La Salle Business Match.</p>
+      <div class="faq-lista">
+        <details class="faq-item">
+          <summary>¿Cómo puedo votar por mi stand favorito?</summary>
+          <p>Regístrate o inicia sesión como visitante, entra en la sección de Stands (o explora el mapa 3D) y pulsa el botón «Votar» en la empresa que prefieras.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo participo como empresa en la feria?</summary>
+          <p>Puedes crear una cuenta desde «Registrar una empresa». Tu stand aparecerá automáticamente en el listado y en el mapa 3D interactivo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo funciona el concurso en redes sociales?</summary>
+          <p>Sube tu Reel o vídeo en Instagram o TikTok mencionando a @FeriaLSBM y usando el hashtag oficial de la categoría. Consulta las bases completas en la página de Concurso.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Puedo enviar mi currículum a las empresas?</summary>
+          <p>Sí, las empresas que han añadido su enlace web muestran un acceso directo «Enviar CV a esta empresa» en su tarjeta y en su ficha del mapa 3D.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
 </main>
 
@@ -269,6 +301,37 @@
 <script src="js/fondo-hero.js?v=4"></script>
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
+<script>
+(function () {
+  var sec = document.getElementById("destacado-sec");
+  var card = document.getElementById("destacado-card");
+  if (!sec || !card || typeof api !== "function") return;
+  api("ranking").then(function (r) {
+    if (!r.ok || !r.ranking || !r.ranking.length) return;
+    var top = r.ranking[0];
+    sec.hidden = false;
+    var info = document.createElement("div");
+    info.className = "destacado-info";
+    var badge = document.createElement("span");
+    badge.className = "destacado-badge";
+    badge.textContent = "🏆 Líder actual · " + top.total_votos + " votos";
+    var h3 = document.createElement("h3");
+    h3.textContent = top.nombre_empresa;
+    var p = document.createElement("p");
+    p.textContent = "Descubre su stand en la feria virtual, consulta su propuesta y vota por tus empresas favoritas.";
+    info.appendChild(badge);
+    info.appendChild(h3);
+    info.appendChild(p);
+    var cta = document.createElement("a");
+    cta.className = "btn btn-navy";
+    cta.href = "stands.html";
+    cta.textContent = "Ver en Stands →";
+    card.appendChild(info);
+    card.appendChild(cta);
+    if (window.activarReveladoScroll) window.activarReveladoScroll();
+  });
+})();
+</script>
 </body>
 </html>
 

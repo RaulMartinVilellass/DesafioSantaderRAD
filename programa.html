@@ -124,7 +124,7 @@
 <canvas id="fondo-programa" aria-hidden="true"></canvas>
 
 <main>
-<section class="cabecera-pagina"><div class="wrap"><h1>Programa</h1><p>Un día completo de charlas, talleres y contactos. Horario de ejemplo, pendiente de confirmar.</p></div></section><section class="seccion wrap"><ol class="agenda"><li><time>10:00</time><div><h3>Inauguración</h3><p>Bienvenida de la organización y apertura de los stands.</p></div></li><li><time>10:30</time><div><h3>Charla de empresas</h3><p>Líderes del sector hablan de las profesiones con más futuro.</p></div></li><li><time>12:00</time><div><h3>Rondas de contacto</h3><p>Conversaciones breves entre empresas y visitantes.</p></div></li><li><time>14:00</time><div><h3>Descanso</h3><p>Pausa para comer. Los stands siguen abiertos.</p></div></li><li><time>16:00</time><div><h3>Talleres</h3><p>Cómo preparar tu currículum y una entrevista.</p></div></li><li><time>18:00</time><div><h3>Entrega de premios</h3><p>Resultados del ranking y cierre de la feria.</p></div></li></ol></section>
+<section class="cabecera-pagina"><div class="wrap"><h1>Programa</h1><p>Un día completo de charlas, talleres y contactos. Horario de ejemplo, pendiente de confirmar.</p></div></section><section class="seccion wrap"><div class="prog-filtros" id="prog-filtros"><button type="button" data-franja="todas" class="activo">Todas</button><button type="button" data-franja="manana">Mañana</button><button type="button" data-franja="mediodia">Mediodía</button><button type="button" data-franja="tarde">Tarde</button></div><ol class="agenda"><li data-franja="manana"><time>10:00</time><div><h3>Inauguración</h3><p>Bienvenida de la organización y apertura de los stands.</p><a class="btn-cal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Inauguraci%C3%B3n+LSBM&dates=20270203T090000Z/20270203T093000Z&details=Bienvenida+de+la+organizaci%C3%B3n+y+apertura+de+los+stands.">📅 Google Calendar</a></div></li><li data-franja="manana"><time>10:30</time><div><h3>Charla de empresas</h3><p>Líderes del sector hablan de las profesiones con más futuro.</p><a class="btn-cal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Charla+de+empresas+LSBM&dates=20270203T093000Z/20270203T110000Z&details=L%C3%ADderes+del+sector+hablan+de+las+profesiones+con+m%C3%A1s+futuro.">📅 Google Calendar</a></div></li><li data-franja="manana"><time>12:00</time><div><h3>Rondas de contacto</h3><p>Conversaciones breves entre empresas y visitantes.</p><a class="btn-cal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Rondas+de+contacto+LSBM&dates=20270203T110000Z/20270203T130000Z&details=Conversaciones+breves+entre+empresas+y+visitantes.">📅 Google Calendar</a></div></li><li data-franja="mediodia"><time>14:00</time><div><h3>Descanso</h3><p>Pausa para comer. Los stands siguen abiertos.</p></div></li><li data-franja="tarde"><time>16:00</time><div><h3>Talleres</h3><p>Cómo preparar tu currículum y una entrevista.</p><a class="btn-cal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Talleres+CV+y+entrevista+LSBM&dates=20270203T150000Z/20270203T170000Z&details=C%C3%B3mo+preparar+tu+curr%C3%ADculum+y+una+entrevista.">📅 Google Calendar</a></div></li><li data-franja="tarde"><time>18:00</time><div><h3>Entrega de premios</h3><p>Resultados del ranking y cierre de la feria.</p><a class="btn-cal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Entrega+de+premios+LSBM&dates=20270203T170000Z/20270203T180000Z&details=Resultados+del+ranking+y+cierre+de+la+feria.">📅 Google Calendar</a></div></li></ol></section>
 </main>
 
 <footer class="pie">
@@ -142,5 +142,20 @@
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/fondo-programa.js"></script>
+<script>
+(function () {
+  var btns = document.querySelectorAll("#prog-filtros button");
+  var items = document.querySelectorAll(".agenda li");
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = b.dataset.franja;
+      btns.forEach(function (x) { x.classList.toggle("activo", x === b); });
+      items.forEach(function (li) {
+        li.classList.toggle("oculto", f !== "todas" && li.dataset.franja !== f);
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>

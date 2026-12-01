@@ -153,3 +153,47 @@ main, .pie { position: relative; z-index: 1; }
   .agenda::before { right: auto; width: calc(6 * 150px + 5 * 12px + 60px); }
   .agenda li { scroll-snap-align: center; }
 }
+
+/* Filtros por franja horaria y enlace a calendario */
+.prog-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.prog-filtros button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--navy);
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.prog-filtros button:hover,
+.prog-filtros button.activo {
+  background: var(--navy);
+  color: var(--yellow);
+}
+
+.agenda li.oculto {
+  display: none;
+}
+
+.btn-cal {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.agenda li:nth-child(even) .btn-cal {
+  color: #ffe600;
+}
