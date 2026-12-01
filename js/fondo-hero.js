@@ -1,25 +1,24 @@
 (function(){
-var hero=document.querySelector('.hero'),c=document.getElementById('fondo-hero');
-if(!hero||!c)return;
-var x=c.getContext('2d'),vis=true;
-hero.style.position='relative';hero.style.overflow='hidden';hero.style.isolation='isolate';
-c.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none';
+var c=document.getElementById('fondo-hero');
+if(!c)return;
+var x=c.getContext('2d'),vis=!document.hidden;
+c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none';
 var W,H,dpr,small,dark,P=[];
 var mq=matchMedia('(prefers-color-scheme: dark)'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 function isDark(){return true}
 var m={x:0,y:0},s={x:0,y:0},last=-1e9,px=0,py=0;
 function rnd(a,b){return a+Math.random()*(b-a)}
 function resize(){
-dpr=Math.min(window.devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;if(!W||!H)return;small=W<700;
+dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;if(!W||!H)return;small=W<700;
 c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
 if(!s.x){s.x=m.x=W/2;s.y=m.y=H/2}
 var n=small?40:90;P=[];
 for(var i=0;i<n;i++)P.push({x:rnd(0,W),y:rnd(0,H),z:rnd(.3,1),vx:rnd(-.15,.15),vy:rnd(-.3,-.05),r:rnd(.8,2.2),g:Math.random()<.35,ph:rnd(0,6.28)});
 }
 resize();
-if(window.ResizeObserver)new ResizeObserver(resize).observe(hero);else addEventListener('resize',resize);
-if(window.IntersectionObserver)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(hero);
-addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();m.x=e.clientX-r.left;m.y=e.clientY-r.top;last=performance.now()},{passive:true});
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',function(){vis=!document.hidden});
+addEventListener('pointermove',function(e){m.x=e.clientX;m.y=e.clientY;last=performance.now()},{passive:true});
 function lerp(a,b,k){return a+(a<b?1:-1)*0+(b-a)*k}
 
 var bands=[[.12,.10,.30,.30],[.34,.05,.50,.22],[.55,.12,.40,.26],[.78,.07,.70,.2],[.95,.1,.25,.18]];
