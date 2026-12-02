@@ -124,7 +124,7 @@
 <canvas id="fondo-stands" aria-hidden="true"></canvas>
 
 <main>
-<section class="cabecera-pagina"><div class="wrap"><h1>Stands</h1><p>Pasea por los stands de las empresas participantes y vota a tu favorita.</p></div></section><section class="seccion wrap"><div class="barra-busqueda"><input type="search" id="buscar-stand" class="input-buscar" placeholder="Buscar empresa por nombre, sector o descripción…" aria-label="Buscar stands"></div><div class="filtros"><button type="button" data-f="todos" class=on>Todos</button><button type="button" data-f="tecnologia">Tecnología</button><button type="button" data-f="diseno">Diseño</button><button type="button" data-f="salud">Salud</button><button type="button" data-f="logistica">Logística</button><button type="button" data-f="otro">Otros</button><button type="button" data-f="favoritos">⭐ Favoritos</button></div><p class="nota" id="aviso" role="status"></p>
+<section class="cabecera-pagina"><div class="wrap"><h1>Stands</h1><p>Pasea por los stands de las empresas participantes y vota a tu favorita.</p></div></section><section class="seccion wrap"><div class="barra-busqueda"><input type="search" id="buscar-stand" class="input-buscar" placeholder="Buscar empresa por nombre, sector o descripción…" aria-label="Buscar stands"><select id="ordenar-stands" class="input-buscar" style="max-width:210px;" aria-label="Ordenar stands"><option value="defecto">Orden: Por defecto</option><option value="az">Nombre (A–Z)</option><option value="numero">Número de stand</option><option value="votos">Más votados</option></select><button type="button" id="btn-ruleta" class="btn btn-yellow" style="padding:10px 18px;font-size:0.92rem;border:0;cursor:pointer;">🎲 Sorpréndeme</button></div><div class="filtros"><button type="button" data-f="todos" class=on>Todos</button><button type="button" data-f="tecnologia">Tecnología</button><button type="button" data-f="diseno">Diseño</button><button type="button" data-f="salud">Salud</button><button type="button" data-f="logistica">Logística</button><button type="button" data-f="otro">Otros</button><button type="button" data-f="favoritos">⭐ Favoritos</button></div><p class="nota" id="aviso" role="status"></p>
 <div class="mapa-3d" id="mapa-3d">
   <div class="mapa-barra">
     <div>
@@ -170,6 +170,7 @@
   var aviso = document.getElementById("aviso");
   var botones = document.querySelectorAll(".filtros button");
   var buscador = document.getElementById("buscar-stand");
+  var selOrden = document.getElementById("ordenar-stands");
   var btnFull = document.getElementById("mapa-full");
   var mapaEl = document.getElementById("mapa-3d");
   var CLAVES = ["tecnologia", "diseno", "salud", "logistica"];
@@ -186,10 +187,13 @@
   function toggleFav(id) {
     var favs = leerFavs();
     var idx = favs.indexOf(id);
-    if (idx >= 0) favs.splice(idx, 1);
-    else {
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+      if (window.mostrarToast) window.mostrarToast("Stand quitado de favoritos");
+    } else {
       favs.push(id);
       if (window.desbloquearInsignia) window.desbloquearInsignia("favorito");
+      if (window.mostrarToast) window.mostrarToast("⭐ Stand guardado en favoritos");
     }
     guardarFavs(favs);
     pintar();
@@ -296,7 +300,51 @@
       bv.addEventListener("click", function () { dlg.close(); votar(id, bv); });
       acc.appendChild(bv);
     }
+    var urlStand = location.origin + location.pathname + "?empresa=" + encodeURIComponent(id);
+    var bCopia = nodo("button", "btn-detalle", "🔗 Copiar enlace");
+    bCopia.type = "button";
+    bCopia.addEventListener("click", function () {
+      var copiado = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(urlStand).catch(function () {});
+        copiado = true;
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = urlStand;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        dlg.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { copiado = document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+      }
+      if (window.mostrarToast) {
+        window.mostrarToast(copiado ? "Enlace del stand copiado" : urlStand);
+      }
+    });
+    acc.appendChild(bCopia);
+
+    var bQr = nodo("button", "btn-detalle", "📱 Código QR");
+    bQr.type = "button";
+    var qrCaja = nodo("div");
+    qrCaja.hidden = true;
+    qrCaja.style.textAlign = "center";
+    qrCaja.style.paddingTop = "8px";
+    var qrImg = document.createElement("img");
+    qrImg.alt = "Código QR de " + d.nombre_empresa;
+    qrImg.width = 160;
+    qrImg.height = 160;
+    qrImg.style.borderRadius = "12px";
+    qrImg.style.border = "2px solid rgba(16,21,61,0.12)";
+    qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(urlStand);
+    qrCaja.appendChild(qrImg);
+    qrCaja.appendChild(nodo("p", "nota", "Escanea para abrir este stand directamente en el móvil."));
+    bQr.addEventListener("click", function () { qrCaja.hidden = !qrCaja.hidden; });
+    acc.appendChild(bQr);
+
     cuerpo.appendChild(acc);
+    cuerpo.appendChild(qrCaja);
     caja.appendChild(cuerpo);
     dlg.appendChild(caja);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
@@ -307,7 +355,12 @@
   function pintar() {
     rejilla.textContent = "";
     if (!datos.length) { rejilla.appendChild(nodo("p", "nota", "Todavía no hay stands registrados.")); avisarMapa(); return; }
-    datos.forEach(function (d) {
+    var lista = datos.slice();
+    var ord = selOrden ? selOrden.value : "defecto";
+    if (ord === "az") lista.sort(function (a, b) { return (a.nombre_empresa || "").localeCompare(b.nombre_empresa || ""); });
+    else if (ord === "numero") lista.sort(function (a, b) { return (Number(a.numero) || 999) - (Number(b.numero) || 999); });
+    else if (ord === "votos") lista.sort(function (a, b) { return (Number(b.votos) || 0) - (Number(a.votos) || 0); });
+    lista.forEach(function (d) {
       var id = Number(d.id_empresa);
       var a = nodo("article", "stand");
       a.dataset.s = slug(d.sector);
@@ -371,6 +424,29 @@
       aplicarFiltro();
     });
   }
+  if (selOrden) {
+    selOrden.addEventListener("change", pintar);
+  }
+  var btnRuleta = document.getElementById("btn-ruleta");
+  if (btnRuleta) {
+    btnRuleta.addEventListener("click", function () {
+      if (!datos.length) return;
+      btnRuleta.disabled = true;
+      var vueltas = 0, maxVueltas = 10;
+      var iv = setInterval(function () {
+        var rnd = datos[Math.floor(Math.random() * datos.length)];
+        btnRuleta.textContent = "🎲 " + (rnd.nombre_empresa || "...");
+        vueltas++;
+        if (vueltas >= maxVueltas) {
+          clearInterval(iv);
+          btnRuleta.disabled = false;
+          btnRuleta.textContent = "🎲 Sorpréndeme";
+          if (window.mostrarToast) window.mostrarToast("🎲 Stand elegido: " + rnd.nombre_empresa);
+          abrirModalStand(rnd);
+        }
+      }, 90);
+    });
+  }
   if (btnFull && mapaEl) {
     btnFull.addEventListener("click", function () {
       if (document.fullscreenElement) {
@@ -419,6 +495,11 @@
     idEmpresa = esEmpresa && me.id != null ? Number(me.id) : null;
     voto = logueado ? me.voto : null;
     pintar();
+    var empUrl = new URLSearchParams(location.search).get("empresa");
+    if (empUrl) {
+      var encontrada = datos.filter(function (x) { return String(x.id_empresa) === String(empUrl); })[0];
+      if (encontrada) abrirModalStand(encontrada);
+    }
   });
 })();
 </script>

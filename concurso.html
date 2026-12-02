@@ -318,6 +318,27 @@
   </div>
 </dialog>
 
+<section class="wrap bloque" id="generador-texto" style="margin-bottom: 56px;">
+  <div style="background: rgba(255,255,255,0.95); border-radius: 24px; padding: 28px; border-top: 5px solid #ffe600; color: #10153d; box-shadow: 0 18px 40px rgba(16,21,61,0.18);">
+    <h2 style="margin-bottom: 8px;">Generador de texto para tu vídeo</h2>
+    <p style="color: #4b5180; margin-bottom: 18px;">Escribe tus datos y copia la descripción exacta para Instagram o TikTok.</p>
+    <div class="formulario" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+      <label>Nombre de la empresa<input type="text" id="gen-emp" placeholder="Ej. Cierzo Digital"></label>
+      <label>Centro La Salle<input type="text" id="gen-centro" placeholder="Ej. La Salle Santo Ángel"></label>
+      <label>Categoría
+        <select id="gen-cat">
+          <option value="[PITCH]|#PitchLSBM2027">1 · Elevator Pitch</option>
+          <option value="[BEHIND]|#BehindLSBM2027">2 · Behind the Scenes</option>
+          <option value="[SPOT]|#SpotLSBM2027">3 · Spot Comercial</option>
+          <option value="[SOCIO]|#SOCIOLSBM2027">4 · Recomienda a tu socio</option>
+        </select>
+      </label>
+    </div>
+    <textarea id="gen-salida" rows="4" readonly style="width:100%; margin-top:14px; font:inherit; padding:12px; border-radius:12px; border:2px solid rgba(16,21,61,0.18); background:#f6f7ff; color:#10153d;"></textarea>
+    <button type="button" id="gen-copiar" class="btn btn-navy" style="margin-top:12px;">📋 Copiar texto</button>
+  </div>
+</section>
+
 </main>
 
 <footer class="pie">
@@ -342,6 +363,33 @@
 </script>
 <script src="js/api.js"></script>
 <script src="js/perfil.js"></script>
+<script>
+(function () {
+  var emp = document.getElementById("gen-emp");
+  var centro = document.getElementById("gen-centro");
+  var cat = document.getElementById("gen-cat");
+  var salida = document.getElementById("gen-salida");
+  var copiar = document.getElementById("gen-copiar");
+  if (!emp || !salida) return;
+  function actualizar() {
+    var partes = (cat.value || "[PITCH]|#PitchLSBM2027").split("|");
+    var nombreE = (emp.value || "Nombre_Empresa").trim();
+    var nombreC = (centro.value || "Nombre_Centro").trim();
+    salida.value = partes[0] + " " + nombreE + " - " + nombreC + "\n\nParticipando en La Salle Business Match con @FeriaLSBM 🚀\n#FeriaLSBM2027 " + partes[1];
+  }
+  [emp, centro, cat].forEach(function (el) { el.addEventListener("input", actualizar); el.addEventListener("change", actualizar); });
+  copiar.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(salida.value).catch(function () {});
+    } else {
+      salida.select();
+      try { document.execCommand("copy"); } catch (e) {}
+    }
+    if (window.mostrarToast) window.mostrarToast("Texto copiado al portapapeles");
+  });
+  actualizar();
+})();
+</script>
 <script src="js/fondo-concurso.js"></script>
 </body>
 </html>

@@ -366,7 +366,8 @@
     highContrast: false,
     comfortableReading: false,
     compactNav: false,
-    highlightLinks: true
+    highlightLinks: true,
+    kiosk: false
   };
 
   function leerConfig() {
@@ -413,6 +414,7 @@
     root.setAttribute("data-comfortable-reading", cfg.comfortableReading ? "true" : "false");
     root.setAttribute("data-compact-nav", cfg.compactNav ? "true" : "false");
     root.setAttribute("data-highlight-links", cfg.highlightLinks ? "true" : "false");
+    root.setAttribute("data-kiosk", cfg.kiosk ? "true" : "false");
     if (!cfg.reduceMotion) reanudarFondos();
   }
 
@@ -604,6 +606,29 @@
     filaEnlaces.appendChild(btnEnlaces);
     listaOpc.appendChild(filaEnlaces);
 
+    // Modo presentación / Kiosco (F11 interactivo)
+    var filaKiosk = nodo("div", "config-fila");
+    filaKiosk.appendChild(nodo("span", "", "Modo presentación"));
+    var btnKiosk = nodo("button", "config-btn config-toggle");
+    btnKiosk.type = "button";
+    btnKiosk.addEventListener("click", function () {
+      configActual.kiosk = !configActual.kiosk;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+      cerrarPanelesConfig();
+      if (configActual.kiosk) {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        }
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+      actualizarBarraKiosk();
+    });
+    filaKiosk.appendChild(btnKiosk);
+    listaOpc.appendChild(filaKiosk);
+
     gOpc.appendChild(listaOpc);
     panel.appendChild(gOpc);
 
@@ -656,6 +681,9 @@
 
       btnEnlaces.textContent = configActual.highlightLinks ? "Activado" : "Normal";
       btnEnlaces.classList.toggle("activo", configActual.highlightLinks);
+
+      btnKiosk.textContent = configActual.kiosk ? "Activado" : "Normal";
+      btnKiosk.classList.toggle("activo", configActual.kiosk);
     }
 
     btn.addEventListener("click", function (e) {
@@ -867,29 +895,75 @@
     });
   })();
 
-  /* ---------- Insignias de actividad ---------- */
+  /* ---------- Reinicio único de perfiles locales (insignias, estrellas y favoritos) ---------- */
+  (function reiniciarPerfilesUnaVez() {
+    var RESET_MARK = "lsbm_reset_perfiles_v1";
+    try {
+      if (localStorage.getItem(RESET_MARK)) return;
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf("lsbm_badges") === 0 || k.indexOf("lsbm_tesoro") === 0 || k === "lsbm_favs") {
+          localStorage.removeItem(k);
+        }
+      });
+      localStorage.setItem(RESET_MARK, "1");
+    } catch (e) {}
+  })();
+
+  /* ---------- Insignias de actividad (por cuenta) ---------- */
   var INSIGNIAS_KEY = "lsbm_badges";
   var CATALOGO_INSIGNIAS = [
     { id: "explorador", icono: "🧭", texto: "Explorador de stands" },
     { id: "favorito", icono: "⭐", texto: "Stand guardado" },
     { id: "primer_voto", icono: "🗳️", texto: "Primer voto" },
-    { id: "concursante", icono: "🎬", texto: "Visitante del concurso" }
+    { id: "concursante", icono: "🎬", texto: "Visitante del concurso" },
+    { id: "tesoro", icono: "🌟", texto: "Buscador de estrellas" }
   ];
 
+  function claveCuenta(base) {
+    if (yo && yo.logueado && yo.id != null) {
+      return base + "_" + (yo.tipo || "u") + "_" + yo.id;
+    }
+    return base + "_invitado";
+  }
+
   function leerInsignias() {
-    try { return JSON.parse(localStorage.getItem(INSIGNIAS_KEY) || "{}"); } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(claveCuenta(INSIGNIAS_KEY)) || "{}"); } catch (e) { return {}; }
   }
 
   window.desbloquearInsignia = function (id) {
+    var k = claveCuenta(INSIGNIAS_KEY);
     var actual = leerInsignias();
     if (actual[id]) return;
     actual[id] = true;
-    try { localStorage.setItem(INSIGNIAS_KEY, JSON.stringify(actual)); } catch (e) {}
+    try { localStorage.setItem(k, JSON.stringify(actual)); } catch (e) {}
+    var info = CATALOGO_INSIGNIAS.filter(function (x) { return x.id === id; })[0];
+    if (info && window.mostrarToast) {
+      window.mostrarToast("Insignia desbloqueada: " + info.icono + " " + info.texto);
+    }
   };
 
   function renderizarInsignias() {
     var actual = leerInsignias();
+    var favsCount = 0;
+    try { favsCount = JSON.parse(localStorage.getItem("lsbm_favs") || "[]").length; } catch (e) {}
+    var desbloqueadas = CATALOGO_INSIGNIAS.filter(function (i) { return !!actual[i.id]; }).length;
+    var estadoVoto = yo && yo.tipo === "empresa" ? "Empresa" : (yo && yo.voto != null ? "Emitido ✓" : "Pendiente");
+
     var caja = nodo("div", "insignias-caja");
+
+    var resumen = nodo("div", "perfil-resumen");
+    [
+      { val: favsCount, etq: "Favoritos" },
+      { val: estadoVoto, etq: "Tu voto" },
+      { val: desbloqueadas + " / " + CATALOGO_INSIGNIAS.length, etq: "Insignias" }
+    ].forEach(function (st) {
+      var item = nodo("div", "perfil-stat");
+      item.appendChild(nodo("b", "", String(st.val)));
+      item.appendChild(nodo("span", "", st.etq));
+      resumen.appendChild(item);
+    });
+    caja.appendChild(resumen);
+
     caja.appendChild(nodo("span", "insignias-titulo", "Tus insignias de la feria"));
     var lista = nodo("div", "insignias-lista");
     CATALOGO_INSIGNIAS.forEach(function (ins) {
@@ -1040,53 +1114,134 @@
     });
   })();
 
-  /* ---------- Tour guiado interactivo junto a cada elemento ---------- */
+  /* ---------- Barra interactiva de Modo Presentación (F11) ---------- */
+  function actualizarBarraKiosk() {
+    var existente = document.querySelector(".kiosk-barra");
+    if (!configActual.kiosk) {
+      if (existente) existente.remove();
+      return;
+    }
+    if (existente) return;
+    var barra = nodo("div", "kiosk-barra");
+    barra.setAttribute("role", "navigation");
+    barra.setAttribute("aria-label", "Controles de presentación");
+    var pag = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    [
+      { href: "index.html", texto: "Inicio" },
+      { href: "programa.html", texto: "Programa" },
+      { href: "stands.html", texto: "Stands" },
+      { href: "ranking.html", texto: "Ranking" },
+      { href: "concurso.html", texto: "Concurso" }
+    ].forEach(function (it) {
+      var a = nodo("a", it.href === pag ? "activo" : "", it.texto);
+      a.href = it.href;
+      a.addEventListener("click", function (e) {
+        if (!document.fullscreenElement) return;
+        e.preventDefault();
+        fetch(it.href).then(function (r) { return r.text(); }).then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var nuevoMain = doc.querySelector("main");
+          var actualMain = document.querySelector("main");
+          if (!nuevoMain || !actualMain) { window.location.href = it.href; return; }
+          // Quitar fondos y CSS específicos de la página anterior
+          document.querySelectorAll("body > canvas, body > #fondo-interactivo-rank").forEach(function (el) { el.remove(); });
+          document.querySelectorAll('link[rel="stylesheet"]').forEach(function (lnk) {
+            var h = lnk.getAttribute("href") || "";
+            if (h.indexOf("comun.css") < 0) lnk.remove();
+          });
+          doc.querySelectorAll('link[rel="stylesheet"]').forEach(function (lnk) {
+            var href = lnk.getAttribute("href");
+            if (href && !document.querySelector('link[href="' + href + '"]')) {
+              var nl = document.createElement("link");
+              nl.rel = "stylesheet";
+              nl.href = href;
+              document.head.appendChild(nl);
+            }
+          });
+          document.body.className = doc.body ? doc.body.className : "";
+          actualMain.innerHTML = nuevoMain.innerHTML;
+          document.title = doc.title || document.title;
+          try { history.pushState({}, "", it.href); } catch (err) {}
+          barra.querySelectorAll("a").forEach(function (x) { x.classList.toggle("activo", x === a); });
+          doc.querySelectorAll("body > script:not([src])").forEach(function (sc) {
+            var ns = document.createElement("script");
+            ns.textContent = sc.textContent;
+            document.body.appendChild(ns);
+          });
+          window.scrollTo(0, 0);
+          if (window.activarReveladoScroll) window.activarReveladoScroll();
+        }).catch(function () { window.location.href = it.href; });
+      });
+      barra.appendChild(a);
+    });
+    var salir = nodo("button", "kiosk-salir", "✕ Salir");
+    salir.type = "button";
+    salir.addEventListener("click", function () {
+      configActual.kiosk = false;
+      aplicarConfig(configActual);
+      guardarConfig(configActual);
+      refrescarBotonesConfig();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+      actualizarBarraKiosk();
+    });
+    barra.appendChild(salir);
+    document.body.appendChild(barra);
+  }
+  actualizarBarraKiosk();
+
+  /* ---------- Tour guiado interactivo que te lleva por cada apartado ---------- */
   var TOUR_KEY = "lsbm_tour_visto";
+  var TOUR_PASO_KEY = "lsbm_tour_paso";
   var PASOS_TOUR = [
     {
-      selector: "#contador, #mapa-3d, #podio, #prog-filtros, main h1",
-      titulo: "Bienvenido a La Salle Business Match",
-      texto: "Aquí tienes la cuenta atrás hasta el inicio de la feria y el punto de partida para explorar todas las secciones."
+      url: "index.html",
+      selector: "#contador, main h1",
+      titulo: "1. Inicio — Bienvenida a LSBM",
+      texto: "Aquí tienes la cuenta atrás hasta el inicio de la feria, el vídeo de presentación y las preguntas frecuentes."
     },
     {
-      selector: '.navbar-header .nav-link[href="programa.html"]',
-      titulo: "Programa del evento",
+      url: "programa.html",
+      selector: "#prog-filtros, .agenda, main h1",
+      titulo: "2. Programa — Agenda del evento",
       texto: "Consulta el horario completo, filtra por franja horaria y añade las charlas directamente a Google Calendar."
     },
     {
-      selector: '.navbar-header .nav-link[href="stands.html"]',
-      titulo: "Stands y Mapa 3D",
-      texto: "Recorre la feria en 3D (también en pantalla completa), busca empresas, guarda tus favoritas con ★ y vota por tu preferida."
+      url: "stands.html",
+      selector: "#mapa-3d, #buscar-stand, main h1",
+      titulo: "3. Stands y Mapa 3D",
+      texto: "Recorre la feria en 3D, busca u ordena empresas, guarda tus favoritas con ★, genera su QR y vota por tu preferida."
     },
     {
-      selector: '.navbar-header .nav-link[href="ranking.html"]',
-      titulo: "Ranking en directo",
-      texto: "Sigue en tiempo real el podio Top 3 con las empresas más votadas y sus barras de progreso."
+      url: "ranking.html",
+      selector: "#podio, #filas, main h1",
+      titulo: "4. Ranking en directo",
+      texto: "Sigue en tiempo real el podio Top 3 con las empresas más votadas y la gráfica de votos por sector."
     },
     {
-      selector: '.navbar-header .nav-link[href="concurso.html"]',
-      titulo: "Concurso en redes",
-      texto: "Participa en las 4 categorías de €50 en Instagram y TikTok mencionando a @FeriaLSBM."
+      url: "concurso.html",
+      selector: "#categorias, #generador-texto, main h1",
+      titulo: "5. Concurso en redes (€50)",
+      texto: "Participa en las 4 categorías en Instagram y TikTok (@FeriaLSBM) y usa el generador de texto para copiar tu descripción."
     },
     {
-      selector: '.navbar-header .nav-link[href="centros.html"]',
-      titulo: "Centros participantes",
-      texto: "Descubre los centros de la red La Salle que forman parte de la feria y la oferta formativa."
+      url: "centros.html",
+      selector: "main h1, .centros-grid",
+      titulo: "6. Centros participantes",
+      texto: "Descubre los centros de la red La Salle que forman parte de la feria."
     },
     {
-      selector: '.navbar-header .nav-link[href="nosotros.html"]',
-      titulo: "Nosotros",
-      texto: "Conoce al equipo organizador detrás de La Salle Business Match."
+      url: "nosotros.html",
+      selector: ".equipo-grid, main h1",
+      titulo: "7. Nosotros — El equipo",
+      texto: "Conoce a las personas que han hecho posible La Salle Business Match."
     },
     {
-      selector: ".header-actions .enlace-login, .header-actions .usuario-menu",
-      titulo: "Tu sesión e insignias",
-      texto: "Inicia sesión para votar en los stands y desbloquear insignias dentro de tu perfil."
-    },
-    {
+      url: "index.html",
       selector: ".header-actions .btn-config",
-      titulo: "Engranaje de configuración",
-      texto: "Personaliza la web: cambia la posición del índice (arriba, izquierda, derecha o abajo), activa alto contraste, lectura cómoda o repite este tour."
+      titulo: "8. Tu Perfil y Ajustes",
+      texto: "Desde el engranaje puedes mover el índice, activar alto contraste, lectura cómoda, modo presentación (F11) o repetir este tour."
     }
   ];
 
@@ -1213,6 +1368,7 @@
     }
 
     function terminar() {
+      try { sessionStorage.removeItem(TOUR_PASO_KEY); } catch (e) {}
       window.removeEventListener("resize", posicionar);
       window.removeEventListener("scroll", posicionar);
       document.removeEventListener("keydown", onEsc);
@@ -1220,12 +1376,24 @@
       pop.remove();
     }
 
+    function irAPaso(nuevoIdx) {
+      var destino = PASOS_TOUR[nuevoIdx];
+      var pagActual = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+      if (destino && destino.url && destino.url !== pagActual) {
+        try { sessionStorage.setItem(TOUR_PASO_KEY, String(nuevoIdx)); } catch (e) {}
+        window.location.href = destino.url;
+        return;
+      }
+      idx = nuevoIdx;
+      pintarPaso();
+    }
+
     function onEsc(e) { if (e.key === "Escape") terminar(); }
 
     saltar.addEventListener("click", terminar);
-    ant.addEventListener("click", function () { if (idx > 0) { idx--; pintarPaso(); } });
+    ant.addEventListener("click", function () { if (idx > 0) irAPaso(idx - 1); });
     sig.addEventListener("click", function () {
-      if (idx < PASOS_TOUR.length - 1) { idx++; pintarPaso(); }
+      if (idx < PASOS_TOUR.length - 1) irAPaso(idx + 1);
       else terminar();
     });
     window.addEventListener("resize", posicionar);
@@ -1238,10 +1406,269 @@
   };
 
   try {
+    var pasoPendiente = sessionStorage.getItem(TOUR_PASO_KEY);
     var pagTour = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    if (pagTour === "index.html" && !sessionStorage.getItem(TOUR_KEY)) {
+    if (pasoPendiente !== null) {
+      var nPaso = parseInt(pasoPendiente, 10);
+      if (!isNaN(nPaso) && PASOS_TOUR[nPaso] && PASOS_TOUR[nPaso].url === pagTour) {
+        setTimeout(function () { window.iniciarTourGuiado(nPaso); }, 450);
+      }
+    } else if (pagTour === "index.html" && !sessionStorage.getItem(TOUR_KEY)) {
       sessionStorage.setItem(TOUR_KEY, "1");
       setTimeout(function () { window.iniciarTourGuiado(0); }, 600);
     }
   } catch (e) {}
+
+  /* ---------- Notificaciones flotantes (Toast) ---------- */
+  window.mostrarToast = function (texto) {
+    var wrap = document.querySelector(".lsbm-toast-wrap");
+    if (!wrap) {
+      wrap = nodo("div", "lsbm-toast-wrap");
+      wrap.setAttribute("aria-live", "polite");
+      document.body.appendChild(wrap);
+    }
+    var t = nodo("div", "lsbm-toast", texto);
+    wrap.appendChild(t);
+    setTimeout(function () {
+      t.style.opacity = "0";
+      t.style.transition = "opacity 0.25s ease";
+      setTimeout(function () { t.remove(); }, 260);
+    }, 2800);
+  };
+
+  /* ---------- Buscador global rápido (Ctrl + K) ---------- */
+  (function crearBuscadorGlobal() {
+    var acciones = document.querySelector(".header-actions .acciones-utiles") || document.querySelector(".header-actions");
+    if (!acciones || acciones.querySelector(".btn-buscar-global")) return;
+
+    var btn = nodo("button", "btn-buscar-global");
+    btn.type = "button";
+    btn.title = "Buscar en la web (Ctrl + K)";
+    btn.setAttribute("aria-label", "Buscar en la web");
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "11"); c.setAttribute("cy", "11"); c.setAttribute("r", "7");
+    var l = document.createElementNS(ns, "line");
+    l.setAttribute("x1", "16.5"); l.setAttribute("y1", "16.5"); l.setAttribute("x2", "21"); l.setAttribute("y2", "21");
+    svg.appendChild(c); svg.appendChild(l);
+    btn.appendChild(svg);
+
+    var SECCIONES = [
+      { titulo: "Inicio", sub: "Portada y cuenta atrás", url: "index.html" },
+      { titulo: "Programa", sub: "Horarios, talleres y Google Calendar", url: "programa.html" },
+      { titulo: "Stands y Mapa 3D", sub: "Explora empresas y vota", url: "stands.html" },
+      { titulo: "Ranking en directo", sub: "Podio Top 3 y clasificación", url: "ranking.html" },
+      { titulo: "Concurso €50", sub: "Bases, categorías y generador de texto", url: "concurso.html" },
+      { titulo: "Centros La Salle", sub: "Centros participantes", url: "centros.html" },
+      { titulo: "Nosotros", sub: "Equipo organizador", url: "nosotros.html" },
+      { titulo: "Registrar empresa", sub: "Crea tu stand", url: "registro-empresa.html" },
+      { titulo: "Registro visitante", sub: "Crea tu cuenta para votar", url: "registro-visitante.html" }
+    ];
+
+    var standsCache = null;
+
+    function abrirBuscador() {
+      var existente = document.querySelector(".buscador-modal");
+      if (existente) existente.remove();
+
+      var dlg = nodo("dialog", "buscador-modal");
+      var cab = nodo("div", "buscador-cab");
+      var inp = nodo("input", "buscador-input");
+      inp.type = "search";
+      inp.placeholder = "Buscar apartado o empresa (Ctrl + K)…";
+      var x = nodo("button", "tour-cerrar", "✕");
+      x.type = "button";
+      cab.appendChild(inp);
+      cab.appendChild(x);
+
+      var lista = nodo("div", "buscador-lista");
+      dlg.appendChild(cab);
+      dlg.appendChild(lista);
+
+      function pintar(q) {
+        lista.textContent = "";
+        var txt = (q || "").trim().toLowerCase();
+        var items = SECCIONES.slice();
+        if (standsCache) {
+          standsCache.forEach(function (s) {
+            items.push({
+              titulo: s.nombre_empresa,
+              sub: "Stand · " + (s.sector || "Empresa"),
+              url: "stands.html?empresa=" + encodeURIComponent(s.id_empresa)
+            });
+          });
+        }
+        var filtrados = items.filter(function (it) {
+          return !txt || it.titulo.toLowerCase().indexOf(txt) >= 0 || it.sub.toLowerCase().indexOf(txt) >= 0;
+        }).slice(0, 12);
+
+        if (!filtrados.length) {
+          lista.appendChild(nodo("p", "nota", "Sin resultados."));
+          return;
+        }
+        filtrados.forEach(function (it) {
+          var a = nodo("a", "buscador-item");
+          a.href = it.url;
+          a.appendChild(nodo("span", "", it.titulo));
+          a.appendChild(nodo("small", "", it.sub));
+          lista.appendChild(a);
+        });
+      }
+
+      inp.addEventListener("input", function () { pintar(inp.value); });
+      x.addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", function () { dlg.remove(); });
+
+      document.body.appendChild(dlg);
+      pintar("");
+      dlg.showModal();
+      inp.focus();
+
+      if (!standsCache && typeof window.api === "function") {
+        window.api("stands").then(function (r) {
+          if (r && r.ok && Array.isArray(r.stands)) {
+            standsCache = r.stands;
+            pintar(inp.value);
+          }
+        });
+      }
+    }
+
+    btn.addEventListener("click", abrirBuscador);
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        abrirBuscador();
+      }
+    });
+
+    acciones.insertBefore(btn, acciones.firstChild);
+  })();
+
+  /* ---------- Estela mágica de estrellas al mover el ratón ---------- */
+  (function estelaEstrellas() {
+    var ultimo = 0;
+    document.addEventListener("mousemove", function (e) {
+      if (document.documentElement.getAttribute("data-reduce-motion") === "true") return;
+      var ahora = Date.now();
+      if (ahora - ultimo < 48) return;
+      ultimo = ahora;
+      var s = document.createElement("span");
+      s.className = "estela-estrella";
+      s.textContent = "✦";
+      s.style.left = e.clientX + "px";
+      s.style.top = e.clientY + "px";
+      document.body.appendChild(s);
+      setTimeout(function () { s.remove(); }, 720);
+    }, { passive: true });
+  })();
+
+  /* ---------- Búsqueda del tesoro (3 estrellas secretas por cuenta) ---------- */
+  (function busquedaTesoro() {
+    var TESORO_KEY = "lsbm_tesoro";
+    var PAGINAS_TESORO = { "index.html": 1, "programa.html": 1, "concurso.html": 1 };
+    var pag = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (!PAGINAS_TESORO[pag]) return;
+
+    function iniciarEstrella() {
+      var k = claveCuenta(TESORO_KEY);
+      function leerTesoro() {
+        try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; }
+      }
+      var estado = leerTesoro();
+      if (estado[pag]) return;
+
+      var btn = nodo("button", "estrella-secreta", "★");
+      btn.type = "button";
+      btn.title = "Estrella secreta";
+      btn.setAttribute("aria-label", "Estrella secreta");
+      var POS_TESORO = {
+        "index.html": { top: "58%", right: "4%" },
+        "programa.html": { top: "145px", right: "6%" },
+        "concurso.html": { top: "48%", left: "3%" }
+      };
+      var pos = POS_TESORO[pag] || { top: "40%", right: "5%" };
+      Object.keys(pos).forEach(function (pk) { btn.style[pk] = pos[pk]; });
+      var contenedor = document.querySelector("main") || document.body;
+      if (getComputedStyle(contenedor).position === "static") contenedor.style.position = "relative";
+      btn.addEventListener("click", function () {
+        var act = leerTesoro();
+        act[pag] = true;
+        try { localStorage.setItem(k, JSON.stringify(act)); } catch (e) {}
+        btn.remove();
+        var encontradas = Object.keys(act).filter(function (x) { return act[x]; }).length;
+        if (encontradas >= 3) {
+          if (window.desbloquearInsignia) window.desbloquearInsignia("tesoro");
+          if (window.mostrarToast) window.mostrarToast("🌟 ¡Encontraste las 3 estrellas secretas! Insignia desbloqueada.");
+          lanzarFuegosArtificiales();
+        } else if (window.mostrarToast) {
+          window.mostrarToast("⭐ ¡Estrella secreta encontrada! (" + encontradas + " / 3)");
+        }
+      });
+      contenedor.appendChild(btn);
+    }
+
+    function lanzarFuegosArtificiales() {
+      if (document.documentElement.getAttribute("data-reduce-motion") === "true") return;
+      var colores = ["#ffe600", "#ff5252", "#00e676", "#40c4ff", "#ffffff"];
+      [0, 260, 520].forEach(function (retardo) {
+        setTimeout(function () {
+          var cx = window.innerWidth * (0.2 + Math.random() * 0.6);
+          var cy = window.innerHeight * (0.2 + Math.random() * 0.45);
+          for (var i = 0; i < 24; i++) {
+            var p = document.createElement("span");
+            p.className = "fuego-particula";
+            p.style.left = cx + "px";
+            p.style.top = cy + "px";
+            p.style.background = colores[i % colores.length];
+            var ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+            var dist = 70 + Math.random() * 130;
+            p.style.setProperty("--fx", Math.round(Math.cos(ang) * dist) + "px");
+            p.style.setProperty("--fy", Math.round(Math.sin(ang) * dist) + "px");
+            document.body.appendChild(p);
+            setTimeout((function (el) { return function () { el.remove(); }; })(p), 1150);
+          }
+        }, retardo);
+      });
+    }
+
+    if (window.sesion && typeof window.sesion.then === "function") {
+      window.sesion.then(function (s) {
+        if (s && s.ok && s.logueado) yo = s;
+        iniciarEstrella();
+      });
+    } else {
+      iniciarEstrella();
+    }
+  })();
+
+  /* ---------- Efecto 3D (Tilt) en tarjetas ---------- */
+  (function efectoTilt3D() {
+    document.addEventListener("mousemove", function (e) {
+      if (document.documentElement.getAttribute("data-reduce-motion") === "true") return;
+      var card = e.target && e.target.closest ? e.target.closest(".stand, .podio-card, .tarjeta, .paso, .destacado-card") : null;
+      if (!card) return;
+      card.classList.add("lsbm-tilt");
+      var r = card.getBoundingClientRect();
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+      card.style.transform = "perspective(800px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+    }, { passive: true });
+
+    document.addEventListener("mouseout", function (e) {
+      var card = e.target && e.target.closest ? e.target.closest(".lsbm-tilt") : null;
+      if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+        card.style.transform = "";
+      }
+    });
+  })();
 })();
