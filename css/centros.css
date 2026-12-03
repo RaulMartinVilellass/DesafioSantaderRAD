@@ -131,3 +131,8 @@ main, .pie { position: relative; z-index: 1; }
 .centro.centro-corrales {
 style="color: #fff; text-decoration: underline;"    
 }
+
+/* Título más pequeño para que no quede tapado por el círculo del número */
+.centro.centro-corrales h3 {
+  font-size: 1.25rem;
+}
