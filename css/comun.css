@@ -1252,9 +1252,12 @@ html[data-compact-nav="true"] .navbar-header .nav-link {
 }
 
 html[data-compact-nav="true"] .navbar-header .badge-logo {
-  width: 36px;
+  width: 42px;
   height: 36px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
 }
 
 html[data-compact-nav="true"] .navbar-header .btn-login {
@@ -1280,6 +1283,19 @@ html[data-compact-nav="true"] .navbar-header .btn-login {
   html[data-compact-nav="true"][data-nav-pos="right"] .navbar-header .header-container {
     padding: 12px;
     gap: 10px;
+  }
+
+  html[data-compact-nav="true"][data-nav-pos="left"] .navbar-header .brand-link,
+  html[data-compact-nav="true"][data-nav-pos="right"] .navbar-header .brand-link {
+    gap: 10px;
+    align-items: center;
+  }
+
+  html[data-compact-nav="true"][data-nav-pos="left"] .navbar-header .brand-title,
+  html[data-compact-nav="true"][data-nav-pos="right"] .navbar-header .brand-title {
+    font-size: 0.84rem;
+    line-height: 1.18;
+    white-space: normal;
   }
 }
 
