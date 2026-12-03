@@ -142,7 +142,7 @@ main, .pie { position: relative; z-index: 1; }
 .agenda li:nth-child(even):hover > div { transform: translateY(6px); }
 .agenda li:hover::before { transform: scale(1.12) rotate(-8deg); }
 
-/* Pantallas medianas y móviles: sigue en zigzag con desplazamiento lateral */
+/* Pantallas medianas: sigue en zigzag con desplazamiento lateral */
 @media (max-width: 1000px) {
   .agenda {
     grid-template-columns: repeat(6, 150px);
@@ -152,6 +152,72 @@ main, .pie { position: relative; z-index: 1; }
   }
   .agenda::before { right: auto; width: calc(6 * 150px + 5 * 12px + 60px); }
   .agenda li { scroll-snap-align: center; }
+}
+
+/* Móvil: línea del tiempo vertical */
+@media (max-width: 780px) {
+  .agenda {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding: 8px 0 24px 62px;
+  }
+  .agenda::before {
+    left: 21px;
+    right: auto;
+    top: 16px;
+    bottom: 24px;
+    width: 6px;
+    height: auto;
+    margin-top: 0;
+    background: repeating-linear-gradient(180deg, var(--blue) 0 18px, var(--yellow) 18px 30px);
+    box-shadow: 2px 0 0 var(--navy);
+  }
+  .agenda li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    text-align: left;
+    scroll-snap-align: none;
+  }
+  .agenda li::before {
+    position: absolute;
+    top: -4px;
+    left: -60px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+    box-shadow: 0 0 0 4px var(--white);
+  }
+  .agenda time {
+    align-self: flex-start;
+    font-size: 1rem;
+  }
+  .agenda li:nth-child(odd) time::after,
+  .agenda li:nth-child(even) time::after {
+    top: 50%;
+    bottom: auto;
+    left: -16px;
+    width: 16px;
+    height: 3px;
+    transform: translateY(-50%);
+  }
+  .agenda li > div {
+    width: 100%;
+    max-width: none;
+  }
+  .agenda li:nth-child(odd) > div,
+  .agenda li:nth-child(even) > div {
+    align-self: stretch;
+  }
+  .agenda li:nth-child(odd):hover > div,
+  .agenda li:nth-child(even):hover > div {
+    transform: translateX(4px);
+  }
 }
 
 /* Filtros por franja horaria y enlace a calendario */
