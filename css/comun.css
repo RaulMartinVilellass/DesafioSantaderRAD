@@ -1194,17 +1194,9 @@ html[data-reduce-motion="true"] *::after {
   scroll-behavior: auto !important;
 }
 
-/* Alto contraste */
-html[data-high-contrast="true"] {
-  --bg: #ffffff;
-  --navy: #050816;
-  --blue: #10207a;
-  --dim: #1b2144;
-}
-
-html[data-high-contrast="true"] body {
-  background: #ffffff;
-  color: #050816;
+/* Alto contraste (sin romper fondos oscuros ni claros) */
+html[data-high-contrast="true"] main {
+  filter: contrast(1.2) saturate(1.08);
 }
 
 html[data-high-contrast="true"] .navbar-header {
@@ -1215,14 +1207,12 @@ html[data-high-contrast="true"] .navbar-header {
 html[data-high-contrast="true"] .formulario input,
 html[data-high-contrast="true"] .formulario select,
 html[data-high-contrast="true"] .formulario textarea,
-html[data-high-contrast="true"] .btn-borde {
-  border-color: #050816 !important;
-  color: #050816 !important;
-}
-
-html[data-high-contrast="true"] .btn-navy {
-  background: #050816;
-  color: #ffe600;
+html[data-high-contrast="true"] .btn-borde,
+html[data-high-contrast="true"] .stand,
+html[data-high-contrast="true"] .faq-item,
+html[data-high-contrast="true"] .destacado-card {
+  border-width: 2px !important;
+  border-color: #ffe600 !important;
 }
 
 /* Lectura cómoda */

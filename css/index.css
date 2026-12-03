@@ -215,9 +215,23 @@ main .sub-seccion { color: #d3ddff; }
 .cont-bloque b { display: block; font-size: 2rem; font-weight: 800; line-height: 1; color: var(--yellow); }
 .cont-bloque span { font-size: 0.8rem; font-weight: 600; }
 .cont-fin { font-weight: 700; color: var(--blue); }
-.hero-title { color: var(--white); }
-.hero .hero-lema { color: #a9c1ff; }
-.hero .hero-text { color: #d3ddff; }
+.hero .hero-title { color: #ffffff !important; }
+.hero .hero-lema { color: #a9c1ff !important; }
+.hero .hero-text { color: #d3ddff !important; }
+
+.como .titulo-seccion,
+.destacado-sec .titulo-seccion,
+.lbsm-video-sec .titulo-seccion,
+.faq-sec .titulo-seccion {
+  color: #ffffff !important;
+}
+
+.como .sub-seccion,
+.destacado-sec .sub-seccion,
+.lbsm-video-sec .sub-seccion,
+.faq-sec .sub-seccion {
+  color: #d3ddff !important;
+}
 .hero .cont-bloque { background: rgba(5, 12, 44, 0.85); border: 1px solid rgba(140, 175, 255, 0.35); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 .hero .match { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); }
 .hero .cont-fin { color: var(--yellow); }
